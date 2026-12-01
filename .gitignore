@@ -35,6 +35,7 @@
 !js/void-jszip-loader.js
 !js/void-pwa.js
 !void-desktop.css
+!void-glass.css
 !js/void-desktop.js
 !js/void-rng-bridge.js
 
