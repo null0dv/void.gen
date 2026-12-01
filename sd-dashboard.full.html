@@ -15,7 +15,7 @@
 <script src="js/void-gen-flow.js?v=29.3"></script>
 <script src="js/void-jszip-loader.js"></script>
 <script src="js/void-pwa.js"></script>
-<script src="js/void-shared-gallery.js?v=13"></script>
+<script src="js/void-shared-gallery.js?v=15"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
 :root {
@@ -402,6 +402,10 @@ input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
 .gallery-search-input:focus{border-color:rgba(200,200,200,0.06);box-shadow:0 0 0 3px rgba(200,200,200,0.08)}
 .gallery-search-input::placeholder{color:var(--muted2)}
 #gallery-model-filter{background:rgba(0,0,0,.4);color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:9px;font-family:var(--mono);outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;width:100px}
+#gallery-filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 13px;border-bottom:1px solid var(--line);flex-shrink:0;background:rgba(9,8,12,.4)}
+#gallery-filter-row select{background:rgba(0,0,0,.4);color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:4px 7px;font-size:10px;font-family:var(--mono);outline:none;cursor:pointer;max-width:160px}
+#gallery-filter-row select.on{color:var(--text);border-color:var(--muted)}
+#gallery-filter-row .gf-label{font-size:8px;color:var(--muted2);letter-spacing:.1em}
 
 /* SHORTCUTS OVERLAY */
 #shortcuts-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(10px)}
@@ -782,8 +786,9 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
 #rng-panel .rng-header,#studio-dialog .studio-header,#studio-picker .studio-header{flex-shrink:0}
 .full-workspaces #rng-open[aria-pressed=true],.full-workspaces #studio-open[aria-pressed=true]{background:#26212e;border-color:#5b4e72}
 </style>
-<link rel="stylesheet" href="void-desktop.css?v=29.3">
+<link rel="stylesheet" href="void-desktop.css?v=29.4">
 <link rel="stylesheet" href="void-layout.css?v=5">
+<link rel="stylesheet" href="void-glass.css?v=1">
 
 </head>
 <body>
@@ -934,7 +939,8 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
           <option value="zimage">Z-Image-Turbo</option>
           <option value="moody">Moody Moss Mix V4.1</option>
           <option value="klein">FLUX.2 Klein 9B</option>
-          <option value="desirex">Krea 2 · DesireX X3</option>
+          <option value="desirex">Krea 2 Turbo</option>
+          <option value="anima">Anima</option>
         </select>
         <div id="engine-components" hidden style="margin-top:10px">
           <div class="sec-label">文字編碼器</div>
@@ -1200,6 +1206,7 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
       <div id="gallery-toolbar" style="display:flex;align-items:center;gap:4px;padding:0 8px">
         <span style="font-size:8px;color:var(--muted2);letter-spacing:.1em">SORT</span>
         <button class="tb-btn" data-sort="time" onclick="sortGallery('time')" title="Sort by time (newest first)">TIME</button>
+        <button class="tb-btn" data-sort="old" onclick="sortGallery('old')" title="最舊的在前，找早期作品">OLD</button>
         <button class="tb-btn" data-sort="model" onclick="sortGallery('model')" title="Sort by model">MODEL</button>
         <button class="tb-btn" data-sort="rating" onclick="sortGallery('rating')" title="Sort by rating">RATE</button>
         <button class="tb-btn" id="select-mode-btn" onclick="toggleSelectMode()">SELECT</button>
@@ -1213,6 +1220,15 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
       <input class="gallery-search-input" id="gallery-search" type="text" placeholder="Search prompts…" oninput="_filterGalleryDebounced && _filterGalleryDebounced()">
       <select id="gallery-model-filter" onchange="filterGallery()"><option value="">ALL MODELS</option></select>
       <button class="tb-btn" id="fav-filter-btn" onclick="toggleFavFilter()" title="Show favorites">⭐</button>
+    </div>
+    <div id="gallery-filter-row" aria-label="作品篩選">
+      <span class="gf-label">FILTER</span>
+      <select id="gf-month" onchange="filterGallery()" aria-label="月份"><option value="">全部月份</option></select>
+      <select id="gf-folder" onchange="filterGallery()" aria-label="資料夾"><option value="">全部資料夾</option></select>
+      <select id="gf-engine" onchange="filterGallery()" aria-label="引擎"><option value="">全部引擎</option></select>
+      <select id="gf-rating" onchange="filterGallery()" aria-label="星等"><option value="">全部星等</option><option value="5">★5</option><option value="4">★4 以上</option><option value="3">★3 以上</option><option value="2">★2 以上</option><option value="1">★1 以上</option><option value="0">未評分</option></select>
+      <select id="gf-prompt" onchange="filterGallery()" aria-label="提示詞"><option value="">提示詞：全部</option><option value="1">有提示詞</option><option value="0">沒有提示詞</option></select>
+      <button class="tb-btn" onclick="resetGalleryFilters()" title="清除這一排篩選">清除</button>
     </div>
     <div id="album-chips-row"><span class="album-chip active" onclick="filterByAlbum('')">ALL</span><span class="album-chip add-album" onclick="createAlbum()">+ ALBUM</span></div>
     <div id="gallery-tag-row"></div>
@@ -1421,6 +1437,7 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
   <div class="ctx-item" onclick="ctxCopyPrompt()">⎘ Copy Prompt</div>
   <div class="ctx-item" id="studio-card">↳ 連續改圖／轉影片</div>
   <div class="ctx-item" onclick="ctxSendToImg2Img()">→ Send to IMG2IMG</div>
+  <div class="ctx-item" onclick="ctxPromptEdit()">✎ 中文改這張（SDXL）</div>
   <div class="ctx-sep"></div>
   <div class="ctx-stars">
     <span class="ctx-stars-label">RATE</span>
@@ -1770,30 +1787,35 @@ function prependCardToGroup(card, grid, label) {
   }
   grid.insertBefore(card, insertBefore);
 }
+// Group headers in DOM order, cached on the grid: scanning a grid of thousands of cards for headers on
+// every insert made drawing the whole gallery take ~15 s. Rebuilt whenever a cached header was removed.
+function _galleryHeaders(grid, refresh = false) {
+  let cache = grid._hdrCache;
+  if (refresh || !cache || cache.list.some(h => h.parentNode !== grid)) {
+    const list = [...grid.querySelectorAll(':scope > .date-group-hdr')];
+    cache = grid._hdrCache = { list, byLabel: new Map(list.map(h => [h.textContent, h])) };
+  }
+  return cache;
+}
 function appendCardToGroup(card, grid, label) {
-  const headers = [...grid.querySelectorAll('.date-group-hdr')];
-  let hdr = headers.find(h => h.textContent === label);
+  let cache = _galleryHeaders(grid);
+  let hdr = cache.byLabel.get(label);
+  if (!hdr) { cache = _galleryHeaders(grid, true); hdr = cache.byLabel.get(label); }  // made elsewhere (prepend)
   if (!hdr) {
     hdr = document.createElement('div');
     hdr.className = 'date-group-hdr';
     hdr.textContent = label;
     grid.appendChild(hdr);
+    cache.list.push(hdr);
+    cache.byLabel.set(label, hdr);
   }
-  let insertAfter = hdr;
-  let n = hdr.nextElementSibling;
-  const sameGroup = (el) => {
-    if (_gallerySortMode === 'model') return (el.dataset.model || 'UNKNOWN MODEL') === label;
-    if (_gallerySortMode === 'rating') {
-      const stars = getCardRatings()[el.dataset.favKey] || 0;
-      return (stars > 0 ? `${stars} ★` : 'UNRATED') === label;
-    }
-    return getDateLabel(parseInt(el.dataset.ts || 0)) === label;
-  };
-  while (n && n.classList.contains('gallery-card') && sameGroup(n)) {
-    insertAfter = n;
-    n = n.nextElementSibling;
-  }
-  insertAfter.after(card);
+  // Groups are contiguous, so the group ends right before the next header (or at the last card).
+  // Jumping there keeps drawing thousands of cards linear instead of walking the group each time.
+  const next = cache.list[cache.list.indexOf(hdr) + 1];
+  if (next) { next.before(card); return; }
+  let last = grid.lastElementChild;
+  while (last && last !== hdr && !last.classList.contains('gallery-card')) last = last.previousElementSibling;
+  (last || hdr).after(card);
 }
 function fitGalleryView() {
   const gv = document.getElementById('gallery-view');
@@ -1953,6 +1975,19 @@ async function loadSavedGallery() {
       meta: { ...(img.meta || {}), ts: img.ts },
       id: img.id,
     }));
+    // Model filter lists every model in the gallery, not only those on the first page.
+    const mf = document.getElementById('gallery-model-filter');
+    if (mf) {
+      const counts = new Map();
+      for (const img of [...first, ..._galleryBuffer]) {
+        const m = String(img.meta?.model || '').replace(/\.(safetensors|ckpt|pt)$/i, '');
+        if (m) counts.set(m, (counts.get(m) || 0) + 1);
+      }
+      const current = mf.value;
+      mf.replaceChildren(new Option('ALL MODELS', ''), ...[...counts].sort((a, b) => b[1] - a[1]).map(([m, n]) => { const o = new Option(`${m} (${n})`, m); return o; }));
+      mf.value = counts.has(current) ? current : '';
+    }
+    _fillGalleryFilterOptions([...first, ..._galleryBuffer]);
     const grid = document.getElementById('gallery-grid');
     grid.innerHTML = '';
     if (first.length) {
@@ -2373,7 +2408,7 @@ async function checkApi() {
           document.getElementById('sb-backend').textContent = 'ComfyUI · ' + disp;
         }
         setApiOnline(true);
-        loadComfyModels(); loadComfyLoras(); loadRefinerModels(); loadComfyVAE(); loadUpscaleModels();
+        loadComfyModels(); loadComfyLoras(); loadRefinerModels(); loadComfyVAE(); loadUpscaleModels(); loadComfySamplers();
         return;
       }
     } catch {}
@@ -2554,6 +2589,22 @@ async function loadComfyVAE() {
     saveSettings();
   } catch {}
 }
+// 採樣器／排程器：保留原本的常用項目在前，補上 ComfyUI 實際支援的其餘選項（手機版用的是完整清單）
+function addSelectOption(id, value) {
+  const sel = document.getElementById(id);
+  if (!sel || !value || [...sel.options].some(o => o.value === value)) return;
+  sel.add(new Option(value, value));
+}
+async function loadComfySamplers() {
+  try {
+    const d = await (await _fetchWithTimeout(`${COMFY_API}/object_info/KSampler`, 6000)).json();
+    const req = d?.KSampler?.input?.required || {};
+    (req.sampler_name?.[0] || []).forEach(v => addSelectOption('sampler-select', v));
+    (req.scheduler?.[0] || []).forEach(v => addSelectOption('scheduler-select', v));
+    const saved = getSavedSettings();
+    if (saved?.sampler && [...document.getElementById('sampler-select').options].some(o => o.value === saved.sampler)) document.getElementById('sampler-select').value = saved.sampler;
+  } catch {}
+}
 async function loadComfyLoras() {
   try {
     const d = await (await _fetchWithTimeout(`${COMFY_API}/object_info/LoraLoader`, 6000)).json();
@@ -2653,6 +2704,7 @@ function renderTaskEditor() {
         PROMPT <span style="font-size:9px;color:var(--muted2)">${idx+1} / ${tasks.length}</span>
         <div style="display:flex;gap:4px;align-items:center">
           <span class="icon-btn" id="hist-btn" onclick="togglePromptHistory()">▾</span>
+          <span class="icon-btn" onclick="VoidRngBridge.roll(this)" title="從 RNG 隨機抽一組提示詞（取代目前內容）">🎲</span>
           <span class="icon-btn" onclick="openEnhancePanel()" title="Enhance prompt">✨</span>
           <span class="icon-btn" onclick="clearPrompt(${idx})">CLR</span>
         </div>
@@ -3122,7 +3174,7 @@ function _addToGalleryInternal(thumbUrl, fullDataUrl, title, meta={}, dbId=null,
   const modelVal = card.dataset.model;
   if (modelVal) {
     const mf = document.getElementById('gallery-model-filter');
-    if (mf && ![...mf.options].some(o => o.value === modelVal)) {
+    if (mf && ![...mf.options].some(o => o.value === modelVal || o.value.toLowerCase() === modelVal.toLowerCase())) {
       const opt = document.createElement('option');
       opt.value = opt.textContent = modelVal;
       mf.appendChild(opt);
@@ -3561,8 +3613,9 @@ function restoreFromMeta(meta) {
   const missing = [];
   const hasOption = (id,value) => [...(document.getElementById(id)?.options || [])].some(option => option.value === value);
   if (meta.model && !hasOption('model-select',meta.model)) missing.push('模型 '+meta.model);
-  if (meta.sampler && !hasOption('sampler-select',meta.sampler)) missing.push('採樣器 '+meta.sampler);
-  if (meta.scheduler && !hasOption('scheduler-select',meta.scheduler)) missing.push('排程器 '+meta.scheduler);
+  // 手機版是用 ComfyUI 完整清單生成的，清單還沒載入時直接補上該選項，不擋套用
+  if (meta.sampler) addSelectOption('sampler-select', meta.sampler);
+  if (meta.scheduler) addSelectOption('scheduler-select', meta.scheduler);
   if (Array.isArray(meta.loras)) {
     for (const [i,lora] of meta.loras.entries()) if (lora?.name && !hasOption('lora-sel-'+i,lora.name)) missing.push('LoRA '+lora.name);
   }
@@ -3980,12 +4033,14 @@ function stepSeed(delta) {
 // ── GALLERY SORT / SELECT / ZIP ───────────────────────────────────
 function sortGallery(by) {
   _gallerySortMode = by;
+  if (by !== 'time') _drawGalleryBuffer(() => true);  // model / rating order needs every image, not just the loaded page
   const grid = document.getElementById('gallery-grid');
   grid.querySelectorAll('.date-group-hdr').forEach(h => h.remove());
   const cards = [...grid.querySelectorAll('.gallery-card')];
   const _ratings = by === 'rating' ? getCardRatings() : null;
   cards.sort((a, b) => {
     if (by === 'time') return parseInt(b.dataset.ts || 0) - parseInt(a.dataset.ts || 0);
+    if (by === 'old') return parseInt(a.dataset.ts || 0) - parseInt(b.dataset.ts || 0);
     if (by === 'model') {
       const mc = (a.dataset.model || '').localeCompare(b.dataset.model || '');
       return mc !== 0 ? mc : parseInt(b.dataset.ts || 0) - parseInt(a.dataset.ts || 0);
@@ -4080,12 +4135,77 @@ function toggleFavFilter() {
 }
 
 // ── GALLERY SEARCH / FILTER ───────────────────────────────────────
+// Only ~80 cards are drawn at first; the rest wait in _galleryBuffer for infinite scroll. Filters and
+// non-time sorts must cover the whole gallery, so matching buffer items are drawn before filtering.
+function _bufferFavKey(item) { const m = item.meta || {}; return m.sharedId ? `shared_${m.sharedId}` : item.id ? `db_${item.id}` : `ts_${m.ts}`; }
+function _drawGalleryBuffer(predicate) {
+  if (!_galleryBuffer.length) return;
+  const keep = [], take = [];
+  for (const item of _galleryBuffer) (predicate(item) ? take : keep).push(item);
+  if (!take.length) return;
+  _galleryBuffer = keep;
+  take.forEach(item => _addToGalleryInternal(item.thumbUrl, item.dataUrl || null, item.title, item.meta, item.id, true));
+}
+// ── 作品篩選：月份／資料夾／引擎／星等／提示詞（找早期作品用）────────
+function _galleryMonth(ts) { const d = new Date(Number(ts) || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function _galleryFolder(m) { return m.subfolder === undefined ? '(本機)' : (m.subfolder || '(根目錄)'); }
+function _fillGalleryFilterOptions(items) {
+  const count = (id, keyOf, label, order) => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const counts = new Map();
+    for (const it of items) { const k = keyOf(it.meta || {}, it); if (k) counts.set(k, (counts.get(k) || 0) + 1); }
+    const current = sel.value, first = sel.options[0];
+    sel.replaceChildren(first, ...[...counts].sort(order).map(([k, n]) => new Option(`${label(k)} (${n})`, k)));
+    sel.value = counts.has(current) ? current : '';
+  };
+  count('gf-month', (m, it) => (m.ts || it.ts) ? _galleryMonth(m.ts || it.ts) : '', k => k, (a, b) => b[0].localeCompare(a[0]));
+  count('gf-folder', m => _galleryFolder(m), k => k, (a, b) => b[1] - a[1]);
+  count('gf-engine', m => m.engine || 'sd', k => k, (a, b) => b[1] - a[1]);
+}
+function _galleryExtraFilters() {
+  const v = id => document.getElementById(id)?.value ?? '';
+  const f = {month:v('gf-month'), folder:v('gf-folder'), engine:v('gf-engine'), rating:v('gf-rating'), prompt:v('gf-prompt')};
+  f.active = Object.values(f).some(x => x !== '');
+  document.querySelectorAll('#gallery-filter-row select').forEach(s => s.classList.toggle('on', !!s.value));
+  f.ratings = f.rating !== '' ? getCardRatings() : null;
+  return f;
+}
+function _galleryExtraMatch(f, m, ts, key) {
+  if (!f.active) return true;
+  if (f.month && _galleryMonth(ts || m.ts) !== f.month) return false;
+  if (f.folder && _galleryFolder(m) !== f.folder) return false;
+  if (f.engine && (m.engine || 'sd') !== f.engine) return false;
+  if (f.rating !== '') {
+    const r = Number(f.ratings?.[key] ?? m.rating ?? 0) || 0;
+    if (f.rating === '0' ? r > 0 : r < Number(f.rating)) return false;
+  }
+  if (f.prompt !== '' && !!String(m.prompt || '').trim() !== (f.prompt === '1')) return false;
+  return true;
+}
+function resetGalleryFilters() {
+  for (const id of ['gf-month', 'gf-folder', 'gf-engine', 'gf-rating', 'gf-prompt']) { const s = document.getElementById(id); if (s) s.value = ''; }
+  filterGallery();
+}
 function filterGallery() {
+  const xf = _galleryExtraFilters();
   const q     = (document.getElementById('gallery-search')?.value || '').toLowerCase().trim();
   const model = (document.getElementById('gallery-model-filter')?.value || '').toLowerCase();
   const albums = getAlbums();
   const activeAlbumObj = _activeAlbum ? albums.find(a => String(a.id) === _activeAlbum) : null;
   const activeAlbumCards = activeAlbumObj ? (activeAlbumObj.cards || []) : null;
+  if (q || model || _favFilterOn || _activeAlbum || _activeTagFilter || xf.active) {
+    const tagsAll = _activeTagFilter ? getCardTags() : null;
+    _drawGalleryBuffer(item => {
+      const m = item.meta || {}, key = _bufferFavKey(item);
+      if (q && !_gallerySearchBlob(m, item.title, m.tags || []).includes(q)) return false;
+      if (model && !String(m.model || '').replace(/\.(safetensors|ckpt|pt)$/i, '').toLowerCase().includes(model)) return false;
+      if (_favFilterOn && !(m.sharedFavorite || _favorites.has(key))) return false;
+      if (_activeAlbum && (_activeAlbum.startsWith('shared:') ? !(m.albums || []).includes(_activeAlbum.slice(7)) : !(activeAlbumCards || []).includes(key))) return false;
+      if (_activeTagFilter && !((m.tags || []).includes(_activeTagFilter) || (tagsAll?.[key] || []).includes(_activeTagFilter))) return false;
+      if (!_galleryExtraMatch(xf, m, m.ts, key)) return false;
+      return true;
+    });
+  }
   const cardTagsAll = _activeTagFilter ? getCardTags() : null;
   let visible = 0;
   document.querySelectorAll('.gallery-card').forEach(card => {
@@ -4099,7 +4219,8 @@ function filterGallery() {
     const matchFav   = !_favFilterOn || isFav;
     const matchAlbum = _activeAlbum.startsWith('shared:') ? (_metaFromCard(card).albums || []).includes(_activeAlbum.slice(7)) : !activeAlbumCards || activeAlbumCards.includes(favKey);
     const matchTag   = !_activeTagFilter || (cardTagsAll?.[favKey] || []).includes(_activeTagFilter);
-    const show = matchQ && matchModel && matchFav && matchAlbum && matchTag;
+    const matchExtra = !xf.active || _galleryExtraMatch(xf, _metaFromCard(card), parseInt(card.dataset.ts || 0), favKey);
+    const show = matchQ && matchModel && matchFav && matchAlbum && matchTag && matchExtra;
     card.style.display = show ? '' : 'none';
     if (show) visible++;
   });
@@ -5030,17 +5151,19 @@ window.toggleFav = toggleFav;
 window.setCardRating = setCardRating;
 window.deleteFromGallery = deleteFromGallery;
 </script>
-<script src="js/void-engines.js?v=12"></script>
+<script src="js/void-engines.js?v=21"></script>
+<script src="js/void-prompt-edit.js?v=1"></script>
 <script src="js/void-recognition.js?v=3"></script>
-<script src="js/void-desktop.js?v=32.1-recognition"></script>
+<script src="js/void-desktop.js?v=32.3-glass"></script>
 <script src="js/void-mobile-link.js?v=1"></script>
 
-<script src="js/void-rng-bridge.js?v=2"></script>
+<script src="js/void-rng-bridge.js?v=4"></script>
 
 
 <script src="js/void-motion-graph.js?v=3"></script>
 <script src="js/void-studio.js?v=14"></script>
 <script src="js/void-layout.js?v=2"></script>
-<script src="js/void-image-drop.js?v=1"></script>
+<script src="js/void-image-drop.js?v=3"></script>
+<script src="js/void-dressing-link.js?v=1"></script>
 </body>
 </html>

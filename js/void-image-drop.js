@@ -36,8 +36,13 @@
   async function readDrop(event){
     const key=event.dataTransfer.getData(type);
     const card=key&&dragged?.key===key?dragged.card:null;
-    const file=[...event.dataTransfer.files].find(imageFile);
+    // Every DataTransfer read happens here, before the first await (browsers clear it afterwards).
+    const files=[...event.dataTransfer.files];
+    const file=files.find(imageFile)||files[0];
     const uri=event.dataTransfer.getData('text/uri-list').split(/\r?\n/).find(line=>line&&!line.startsWith('#'));
+    // A picture dragged from a web page: text/html holds the real <img src>, uri-list may be the link around it.
+    const html=event.dataTransfer.getData('text/html');
+    const htmlSrc=html?new DOMParser().parseFromString(html,'text/html').querySelector('img[src]')?.getAttribute('src'):null;
     if(card){
       const url=await _cardFullDataUrl(card);
       if(!url)throw new Error('無法讀取作品原圖，請重新整理圖庫');
@@ -45,15 +50,31 @@
       return new File([await response.blob()],'gallery-image.png',{type:'image/png'});
     }
     if(file)return file;
-    if(uri){
-      const url=new URL(uri,location.href);
-      if(![location.origin,'http://127.0.0.1:8090','http://127.0.0.1:8188'].includes(url.origin)&&!uri.startsWith('data:image/'))
-        throw new Error('請拖入本機圖片或 VOID 作品卡');
-      const response=await fetch(url.href);if(!response.ok)throw new Error('圖片讀取失敗');
-      const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('拖入的內容不是圖片');
-      return new File([blob],'dropped-image.png',{type:blob.type});
+    const urls=[...new Set([htmlSrc,uri].filter(Boolean))];
+    for(const candidate of urls){
+      const loaded=await fetchImage(candidate).catch(()=>null);
+      if(loaded)return loaded;
     }
+    if(urls.length)throw new Error('這個網站不讓 VOID 直接讀圖：在圖片上按右鍵「複製圖片」，回到 VOID 按 Ctrl+V 貼上');
     throw new Error('請拖入圖片檔或 VOID 作品卡');
+  }
+  // Web image: try a normal fetch (works on CORS-friendly hosts), then a CORS <img> drawn to a canvas.
+  async function fetchImage(raw){
+    const url=new URL(raw,location.href);
+    if(!/^(https?|data|blob):$/.test(url.protocol))return null;
+    try{
+      const response=await fetch(url.href,{mode:'cors',credentials:'omit'});
+      if(response.ok){
+        const blob=await response.blob();
+        if(blob.type.startsWith('image/'))return new File([blob],'web-image.'+((blob.type.split('/')[1]||'png').replace('jpeg','jpg').replace('+xml','')),{type:blob.type});
+      }
+    }catch{}
+    const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url.href;});
+    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    canvas.getContext('2d').drawImage(img,0,0);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    return blob?new File([blob],'web-image.png',{type:'image/png'}):null;
   }
   document.addEventListener('drop',event=>{
     const target=targetFor(event.target);if(!target)return;
@@ -68,4 +89,23 @@
       else{setMode('img2img');if(currentMode!=='img2img')throw new Error('請先停止目前的任務再載入圖片');_loadImg2imgFile(file);}
     }).catch(error=>setStatus(error.message,'error'));
   },true);
-})();
+  // Ctrl+V: paste a clipboard image (e.g. Win+Shift+S screenshot) into the current upload slot.
+  // Text pastes are left alone.
+  document.addEventListener('paste',event=>{
+    const file=[...(event.clipboardData?.files||[])].find(imageFile);
+    if(!file)return;
+    const studio=document.getElementById('studio-dialog');
+    let role;
+    if(studio&&!studio.hidden)role=document.activeElement?.closest?.('#studio-reference-controls')?'ref':'main';
+    else if(['create',undefined].includes(document.body.dataset.fullView))role=currentMode==='img2txt'?'caption':'source';
+    else return;
+    event.preventDefault();event.stopImmediatePropagation();
+    void (async()=>{
+      if(file.size>32*1024*1024)throw new Error('請使用 32 MB 以內的圖片');
+      const named=new File([file],'pasted-image.'+((file.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:file.type||'image/png'});
+      if(role==='main'||role==='ref')await VoidStudio.addFile(named,role);
+      else if(role==='caption'){setMode('img2txt');_load2txtFile(named);}
+      else{setMode('img2img');if(currentMode!=='img2img')throw new Error('請先停止目前的任務再載入圖片');_loadImg2imgFile(named);}
+      setStatus('已貼上截圖','ok');
+    })().catch(error=>setStatus(error.message,'error'));
+  },true);})();

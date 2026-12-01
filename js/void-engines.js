@@ -55,21 +55,57 @@ window.VoidEngines = (() => {
   const isMoss = () => engine === 'moss';
   const isKlein = () => engine === 'klein';
   const isDesireX = () => engine === 'desirex';
-  const desireModel = 'BSS_DesireX3_Q4_K_M.gguf';
+  // Qwen 圖生圖＝照指令改圖（可以用中文寫要改的地方），跟手機 Pocket 同一套做法
+  const isQwen = () => engine === 'qwen';
+  const isQwenEdit = () => isQwen() && currentMode === 'img2img';
+  const qwenRealistic = 'Convert this illustration into a photorealistic live-action photograph. Preserve the subject, outfit, pose, composition and background.';
+  const desireModels = ['Krea-2-Turbo-Q4_K_M.gguf', 'BSS_DesireX3_Q4_K_M.gguf'];
+  const desireModel = desireModels[0];
   const desireClip = 'qwen3vl_4b_fp8_scaled.safetensors';
   const desireVae = 'qwen_image_vae.safetensors';
+  // Anima（動漫專用，Cosmos 架構）：主模型放 diffusion_models、檔名含 anima 都列出來
+  const isAnima = () => engine === 'anima';
+  const animaClip = 'qwen_3_06b_base.safetensors';
+  const animaVae = 'qwen_image_vae.safetensors';
+  const animaNegative = 'worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration';
+  // Anima LoRA：只列檔名含 anima 的 LoRA（SDXL LoRA 不能套 Anima），最多疊 3 個，各自調強度
+  const animaLoraKey = 'void-anima-loras';
+  const animaLoraBox = document.createElement('div');
+  animaLoraBox.id = 'anima-loras'; animaLoraBox.hidden = true; animaLoraBox.style.marginTop = '8px';
+  animaLoraBox.innerHTML = '<div class="sec-label">ANIMA LORA</div>' + [0, 1, 2].map(i =>
+    `<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><select class="sel" id="anima-lora-${i}" aria-label="Anima LoRA ${i + 1}" style="flex:1;min-width:0;font-size:10px"></select>`
+    + `<input type="number" id="anima-lora-w-${i}" class="size-input" aria-label="Anima LoRA ${i + 1} 強度" min="-2" max="2" step="0.05" value="0.8" style="width:62px"></div>`).join('');
+  $('engine-status')?.before(animaLoraBox);
+  const baseName = n => n.split(/[\\/]/).pop();
+  function fillAnimaLoras(names) {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(animaLoraKey) || '[]'); } catch { /* ignore */ }
+    [0, 1, 2].forEach(i => {
+      const sel = $(`anima-lora-${i}`);
+      sel.replaceChildren(new Option(names.length ? '（不使用）' : '（loras 資料夾沒有 Anima LoRA）', ''), ...names.map(n => new Option(baseName(n).replace(/\.safetensors$/i, ''), n)));
+      if (names.includes(saved[i]?.name)) sel.value = saved[i].name;
+      if (Number.isFinite(saved[i]?.strength)) $(`anima-lora-w-${i}`).value = saved[i].strength;
+    });
+  }
+  const animaLoras = () => [0, 1, 2].map(i => ({name: $(`anima-lora-${i}`).value, strength: Number($(`anima-lora-w-${i}`).value)}))
+    .filter(l => l.name && Number.isFinite(l.strength) && l.strength !== 0);
+  animaLoraBox.addEventListener('change', () => {
+    try { localStorage.setItem(animaLoraKey, JSON.stringify([0, 1, 2].map(i => ({name: $(`anima-lora-${i}`).value, strength: Number($(`anima-lora-w-${i}`).value)})))); } catch { /* ignore */ }
+  });
   const isKleinEdit = () => isKlein() && currentMode === 'img2img';
-  const supportsImageEdit = () => !isActive() || isKlein() || isZImage();
-  const label = () => isZImage() ? 'Z-Image-Turbo' : isMoody() ? 'Moody Moss Mix' : isDesireX() ? 'Krea 2 · DesireX' : isKlein() ? 'Klein 9B' : isMoss() ? 'MOSS' : 'Qwen';
+  const supportsImageEdit = () => !isActive() || isKlein() || isZImage() || isMoody() || isDesireX() || isAnima() || isQwen();
+  const label = () => isAnima() ? 'Anima' : isZImage() ? 'Z-Image-Turbo' : isMoody() ? 'Moody Moss Mix' : isDesireX() ? 'Krea 2 Turbo' : isKlein() ? 'Klein 9B' : isMoss() ? 'MOSS' : 'Qwen';
   const requiredNodes = () => isZImage()
     ? [...Object.values(zImageGraph || {}).map(node => node.class_type), ...(currentMode === 'img2img' ? ['LoadImage', 'ImageScale', 'VAEEncode'] : [])]
+    : isAnima()
+    ? ['UNETLoader', 'CLIPLoader', 'VAELoader', 'CLIPTextEncode', 'EmptyLatentImage', 'KSampler', 'VAEDecode', 'SaveImage', ...(animaLoras().length ? ['LoraLoaderModelOnly'] : []), ...(currentMode === 'img2img' ? ['LoadImage', 'ImageScaleToTotalPixels', 'VAEEncode'] : [])]
     : isMoody()
-    ? ['UNETLoader', 'CLIPLoader', 'VAELoader', 'CLIPTextEncode', 'EmptyFlux2LatentImage', 'KSampler', 'VAEDecode', 'SaveImage']
+    ? ['UNETLoader', 'CLIPLoader', 'VAELoader', 'CLIPTextEncode', 'EmptyFlux2LatentImage', 'KSampler', 'VAEDecode', 'SaveImage', ...(currentMode === 'img2img' ? ['LoadImage', 'ImageScale', 'VAEEncode'] : [])]
     : isKlein()
     ? ['UnetLoaderGGUF', 'CLIPLoader', 'VAELoader', 'CLIPTextEncode', ...(isKleinEdit() ? ['LoraLoaderModelOnly', 'LoadImage', 'ImageScaleToTotalPixels', 'VAEEncode', 'ReferenceLatent'] : []), 'EmptyFlux2LatentImage', 'RandomNoise', 'CFGGuider', 'KSamplerSelect', 'Flux2Scheduler', 'SamplerCustomAdvanced', 'VAEDecode', 'SaveImage']
     : isMoss()
     ? ['MOSSOfficialDiffusionLoader', 'MOSSOfficialTextEncoderLoader', 'MOSSOfficialVAELoader', 'MOSSOfficialTextEncode', 'MOSSOfficialSampler', 'MOSSOfficialVAEDecode', 'SaveImage']
-    : ['UnetLoaderGGUF', ...(isDesireX() ? ['CLIPTextEncode', 'ConditioningZeroOut'] : ['TextEncodeQwenImage21']), 'CLIPLoader', 'VAELoader', 'EmptyLatentImage', 'KSampler', 'VAEDecode', 'SaveImage'];
+    : ['UnetLoaderGGUF', ...(isDesireX() ? ['CLIPTextEncode', 'ConditioningZeroOut'] : ['TextEncodeQwenImage21']), 'CLIPLoader', 'VAELoader', ...(isQwenEdit() ? ['LoadImage'] : ['EmptyLatentImage']), 'KSampler', 'VAEDecode', 'SaveImage'];
   const readSettings = name => {
     try {
       const saved = JSON.parse(localStorage.getItem('void-engine-' + name) || '{}');
@@ -135,8 +171,13 @@ window.VoidEngines = (() => {
         fill('model-select', (data.UNETLoader?.input.required.unet_name[0] || []).filter(n => n === moodyModel), saved['model-select']);
         fill('engine-clip', (data.CLIPLoader?.input.required.clip_name[0] || []).filter(n => n === moodyClip), saved['engine-clip']);
         fill('engine-vae', (data.VAELoader?.input.required.vae_name[0] || []).filter(n => n === moodyVae), saved['engine-vae']);
+      } else if (isAnima()) {
+        fill('model-select', (data.UNETLoader?.input.required.unet_name[0] || []).filter(n => /anima(?!gine)/i.test(n.split(/[\\/]/).pop())), saved['model-select']);
+        fill('engine-clip', (data.CLIPLoader?.input.required.clip_name[0] || []).filter(n => n.split(/[\\/]/).pop() === animaClip), saved['engine-clip']);
+        fill('engine-vae', (data.VAELoader?.input.required.vae_name[0] || []).filter(n => n.split(/[\\/]/).pop() === animaVae), saved['engine-vae']);
+        fillAnimaLoras((data.LoraLoaderModelOnly?.input.required.lora_name[0] || []).filter(n => /anima(?!gine)/i.test(baseName(n))));
       } else if (isDesireX()) {
-        fill('model-select', (data.UnetLoaderGGUF?.input.required.unet_name[0] || []).filter(n => n.split(/[\\/]/).pop() === desireModel), saved['model-select']);
+        fill('model-select', (data.UnetLoaderGGUF?.input.required.unet_name[0] || []).filter(n => desireModels.includes(n.split(/[\\/]/).pop())), saved['model-select']);
         fill('engine-clip', (data.CLIPLoader?.input.required.clip_name[0] || []).filter(n => n.split(/[\\/]/).pop() === desireClip), saved['engine-clip']);
         fill('engine-vae', (data.VAELoader?.input.required.vae_name[0] || []).filter(n => n.split(/[\\/]/).pop() === desireVae), saved['engine-vae']);
       } else {
@@ -159,8 +200,10 @@ window.VoidEngines = (() => {
         ? 'MOSS 已就緒 · 預設 512×512、8 步、CFG 3、batch 1。文字編碼使用 CPU，記憶體需求較高。'
         : isKlein() ? (isKleinEdit() ? 'Klein 9B 圖生圖已就緒。上傳來源圖片後可套用寫實 LoRA。' : 'Klein 9B 文生圖已就緒。')
         : isZImage() ? 'Z-Image-Turbo 已就緒 · 單張 · 8 步'
-        : isMoody() ? 'Moody Moss Mix V4.1 已就緒 · 1024×1024、25 步、CFG 3。'
-        : isDesireX() ? 'DesireX X3 已就緒 · TXT→IMG。首次載入較久。'
+        : isMoody() ? (currentMode === 'img2img' ? 'Moody Moss Mix V4.1 圖生圖已就緒 · 改圖強度越高，結果越不同（建議 0.4～0.7）。' : 'Moody Moss Mix V4.1 已就緒 · 1024×1024、25 步、CFG 3。')
+        : isAnima() ? (currentMode === 'img2img' ? 'Anima 圖生圖已就緒 · 保持原圖比例，建議改圖強度 0.4～0.6。' : 'Anima 已就緒 · 建議 30 步、CFG 4～5、採樣器 er_sde；提示詞用 Danbooru 標籤，開頭加 masterpiece, best quality, score_7。負向留空會自動用官方建議。')
+        : isDesireX() ? (currentMode === 'img2img' ? 'Krea 2 Turbo 圖生圖已就緒 · 提示詞可留空、保持原圖比例；Krea 改得比較重，建議改圖強度 0.3～0.5（0.3 幾乎照原圖、0.6 以上會變另一張）。' : 'Krea 2 Turbo 已就緒 · TXT→IMG。首次載入較久。')
+        : isQwenEdit() ? 'Qwen 圖生圖（照指令改圖）已就緒 · 提示詞直接用中文寫要改的地方，例如「把上衣換成白色，其他保持不變」；留空會轉成真人照片。輸出比例跟原圖一致。'
         : 'Qwen 已就緒 · 建議 1024×1024、25 步、CFG 1、batch 1。首次載入較久。';
   }
   function missingComponents() {
@@ -172,9 +215,10 @@ window.VoidEngines = (() => {
       if (!info?.KSampler?.input.required.scheduler[0].includes('simple')) missing.push('simple');
     }
     if (isMoody() && info?.CLIPLoader && !info.CLIPLoader.input.required.type[0].includes('moss_image')) missing.push('CLIPLoader 的 moss_image 模式');
+    if (isQwenEdit() && info?.TextEncodeQwenImage21 && !('images' in (info.TextEncodeQwenImage21.input.required || {}))) missing.push('Qwen 參考圖輸入（請更新 ComfyUI）');
     if (isDesireX() && info?.CLIPLoader && !info.CLIPLoader.input.required.type[0].includes('krea2')) missing.push('CLIPLoader 的 krea2 模式');
     if (isKleinEdit() && !info?.LoraLoaderModelOnly?.input.required.lora_name[0].includes(kleinLora)) missing.push('寫實 LoRA');
-    for (const [id, name] of [['model-select', isDesireX() ? desireModel : `${label()} 主模型`], ['engine-clip', isDesireX() ? desireClip : '文字編碼器'], ['engine-vae', isDesireX() ? desireVae : `${label()} VAE`]]) if (!$(id).value) missing.push(name);
+    for (const [id, name] of [['model-select', isDesireX() ? desireModel : `${label()} 主模型`], ['engine-clip', isDesireX() ? desireClip : isAnima() ? animaClip : '文字編碼器'], ['engine-vae', isDesireX() ? desireVae : isAnima() ? animaVae : `${label()} VAE`]]) if (!$(id).value) missing.push(name);
     return missing;
   }
   async function validate() {
@@ -183,7 +227,7 @@ window.VoidEngines = (() => {
     if (missing.length) throw new Error(`${label()} 缺少：` + missing.join('、'));
     for (const id of ['size-w', 'size-h']) {
       const size = Number($(id).value);
-      const multiple = isMoss() || isKlein() || isMoody() ? 16 : 32;
+      const multiple = isMoss() || isKlein() || isMoody() || isAnima() ? 16 : 32;
       const min = isMoss() ? 16 : 256, max = isMoss() ? 4096 : 2048;
       if (!Number.isInteger(size) || size < min || size > max || size % multiple) throw new Error(`${label()} 尺寸須為 ${min}～${max}，且是 ${multiple} 的倍數。`);
     }
@@ -200,12 +244,13 @@ window.VoidEngines = (() => {
     await profilesReady;
     if (isGenerating || window.VoidRecognition?.isBusy()) { $('engine-select').value = engine; setStatus('請等待目前工作完成再切換引擎', 'warn'); return; }
     if (!initial) remember();
-    engine = ['qwen','klein','desirex','moody','zimage'].includes(next) ? next : 'sd';
+    engine = ['qwen','klein','desirex','moody','zimage','anima'].includes(next) ? next : 'sd';
     document.body.setAttribute?.('data-generation-engine', engine);
     localStorage.setItem(key, engine);
     $('engine-select').value = engine;
     $('engine-components').hidden = !isActive();
     $('moss-settings').hidden = !isMoss();
+    animaLoraBox.hidden = !isAnima();
     $('klein-settings').hidden = !isKlein();
     $('denoise-slider').closest('.param-row').hidden = isKlein();
     $('image-batch-settings').hidden = isKlein() || isZImage();
@@ -224,8 +269,9 @@ window.VoidEngines = (() => {
     const defaults = isZImage() ? {'steps-num':8, 'cfg-num':1, 'size-w':512, 'size-h':768, 'denoise-slider':0.35, batch:1}
       : isMoss() ? {'steps-num':8, 'cfg-num':3, 'size-w':512, 'size-h':512, 'moss-shift':5, batch:1}
       : isKlein() ? {'steps-num':8, 'cfg-num':1, 'size-w':512, 'size-h':512, 'klein-strength':0.8, batch:1}
-      : isMoody() ? {'steps-num':25, 'cfg-num':3, 'sampler-select':'euler', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024, batch:1}
-      : isDesireX() ? {'steps-num':8, 'cfg-num':1, 'sampler-select':'euler', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024, batch:1}
+      : isMoody() ? {'steps-num':25, 'cfg-num':3, 'sampler-select':'euler', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024, 'denoise-slider':0.55, batch:1}
+      : isAnima() ? {'steps-num':30, 'cfg-num':4.5, 'sampler-select':'er_sde', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024, 'denoise-slider':0.5, batch:1}
+      : isDesireX() ? {'steps-num':8, 'cfg-num':1, 'sampler-select':'euler', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024, 'denoise-slider':0.4, batch:1}
       : isActive() ? {'steps-num':25, 'cfg-num':1, 'sampler-select':'euler', 'scheduler-select':'simple', 'size-w':1024, 'size-h':1024} : {};
     const profile = profiles?.engines?.[engine];
     if (profile && isActive()) Object.assign(defaults, {'steps-num': profile.steps ?? defaults['steps-num'], 'cfg-num': profile.cfg ?? defaults['cfg-num'],
@@ -303,7 +349,7 @@ window.VoidEngines = (() => {
         '19':node('Flux2Scheduler', {steps:continuous ? 8 : Number($('steps-num').value), width, height})
       }};
     }
-    if (source) throw new Error(`${label()} 圖片編輯尚未啟用`);
+    if (source && !isMoody() && !isDesireX() && !isAnima() && !isQwen()) throw new Error(`${label()} 圖片編輯尚未啟用`);
     if (isMoss()) {
       return {saveNodeId:'7', wf:{
         '1':node('MOSSOfficialDiffusionLoader', {model_name:model, device:'auto', precision:'bf16'}),
@@ -316,23 +362,64 @@ window.VoidEngines = (() => {
       }};
     }
     const wf = {
-      '1': isMoody() ? node('UNETLoader', {unet_name:model, weight_dtype:'default'}) : node('UnetLoaderGGUF', {unet_name:model}),
-      '8': node('CLIPLoader', {clip_name:$('engine-clip').value, type:isMoody() ? 'moss_image' : isDesireX() ? 'krea2' : 'qwen_image', device:'default'}),
+      '1': isMoody() || isAnima() ? node('UNETLoader', {unet_name:model, weight_dtype:'default'}) : node('UnetLoaderGGUF', {unet_name:model}),
+      '8': node('CLIPLoader', {clip_name:$('engine-clip').value, type:isMoody() ? 'moss_image' : isDesireX() ? 'krea2' : isAnima() ? 'stable_diffusion' : 'qwen_image', device:'default'}),
       '9': node('VAELoader', {vae_name:$('engine-vae').value}),
-      '2': isDesireX() || isMoody()
+      '2': isDesireX() || isMoody() || isAnima()
         ? node('CLIPTextEncode', {clip:['8',0], text:task.prompt || ''})
         : node('TextEncodeQwenImage21', {clip:['8',0], prompt:task.prompt || '', negative_prompt:task.negative || '', resolution:1024}),
       '4': node(isMoody() ? 'EmptyFlux2LatentImage' : 'EmptyLatentImage', {width:Number($('size-w').value), height:Number($('size-h').value), batch_size:Math.max(1, Number(task.batch || currentBatch || 1))}),
-      '5': node('KSampler', {model:['1',0], positive:['2',0], negative:isDesireX() || isMoody() ? ['3',0] : ['2',1], latent_image:['4',0], seed, steps:Number($('steps-num').value), cfg:Number($('cfg-num').value), sampler_name:samplingValue('sampler-select', 'sampler_name', 'euler'), scheduler:samplingValue('scheduler-select', 'scheduler', 'simple'), denoise:1}),
+      '5': node('KSampler', {model:['1',0], positive:['2',0], negative:isDesireX() || isMoody() || isAnima() ? ['3',0] : ['2',1], latent_image:['4',0], seed, steps:Number($('steps-num').value), cfg:Number($('cfg-num').value), sampler_name:samplingValue('sampler-select', 'sampler_name', 'euler'), scheduler:samplingValue('scheduler-select', 'scheduler', 'simple'), denoise:1}),
       '6': node('VAEDecode', {samples:['5',0], vae:['9',0]}),
-      '7': node('SaveImage', {images:['6',0], filename_prefix:isMoody() ? 'void-moody' : isDesireX() ? 'void-desirex' : 'void-qwen'})
+      '7': node('SaveImage', {images:['6',0], filename_prefix:isMoody() ? 'void-moody' : isDesireX() ? 'void-desirex' : isAnima() ? 'void-anima' : 'void-qwen'})
     };
     if (isMoody()) wf['3'] = node('CLIPTextEncode', {clip:['8',0], text:task.negative || ''});
+    if (isAnima()) wf['3'] = node('CLIPTextEncode', {clip:['8',0], text:task.negative?.trim() || animaNegative});
+    if (isAnima()) {
+      let previous = ['1', 0];
+      animaLoras().forEach((lora, i) => {
+        wf['30' + i] = node('LoraLoaderModelOnly', {model:previous, lora_name:lora.name, strength_model:lora.strength});
+        previous = ['30' + i, 0];
+      });
+      wf['5'].inputs.model = previous;
+    }
+    // Image-to-image: encode the uploaded picture with the model's own VAE and let KSampler start from it (denoise < 1).
+    if ((isMoody() || isDesireX() || isAnima()) && currentMode === 'img2img') {
+      if (!source) throw new Error('請上傳來源圖片。');
+      const denoise = Number($('denoise-slider').value);
+      if (!(denoise > 0 && denoise <= 1)) throw new Error('改圖強度須為 0～1。');
+      const {width, height} = wf['4'].inputs;
+      wf['11'] = node('LoadImage', {image:source});
+      // Krea 2：保持原圖比例（總像素依畫面尺寸設定），不裁成正方形
+      wf['12'] = isDesireX() || isAnima()
+        ? node('ImageScaleToTotalPixels', {image:['11',0], upscale_method:'lanczos', megapixels:Math.min(width*height/1e6, 2), resolution_steps:16})
+        : node('ImageScale', {image:['11',0], upscale_method:'lanczos', width, height, crop:'center'});
+      wf['4'] = node('VAEEncode', {pixels:['12',0], vae:['9',0]});
+      wf['5'].inputs.denoise = denoise;
+    }
+    if (isQwenEdit()) {
+      if (!source) throw new Error('請上傳來源圖片。');
+      const {width, height} = wf['4'].inputs;
+      wf['10'] = node('LoadImage', {image:source});
+      // 編碼器會依原圖比例決定輸出尺寸；空白提示詞＝轉成真人照片（跟手機一樣）
+      Object.assign(wf['2'].inputs, {prompt:task.prompt?.trim() || qwenRealistic, vae:['9',0], resolution:Math.round(Math.sqrt(width * height) / 32) * 32, 'images.image_1':['10',0]});
+      delete wf['4'];
+      wf['5'].inputs.latent_image = ['2',2];
+    }
     if (isDesireX()) wf['3'] = task.negative?.trim()
       ? node('CLIPTextEncode', {clip:['8',0], text:task.negative})
       : node('ConditioningZeroOut', {conditioning:['2',0]});
     return {wf, saveNodeId:'7'};
   }
+  // Anima Turbo 要 CFG 1、8～12 步；選到 Turbo 自動套，換回一般 Anima 時改回 30 步、CFG 4.5、er_sde
+  $('model-select')?.addEventListener('change', () => {
+    if (!isAnima()) return;
+    const turbo = /turbo/i.test($('model-select').value);
+    const wasTurbo = Number($('cfg-num').value) <= 1;
+    if (turbo === wasTurbo) return;
+    apply(turbo ? {'steps-num':10, 'cfg-num':1, 'sampler-select':'euler'} : {'steps-num':30, 'cfg-num':4.5, 'sampler-select':'er_sde'});
+    setStatus(turbo ? 'Anima Turbo：已改成 10 步、CFG 1、euler' : 'Anima：已改回 30 步、CFG 4.5、er_sde', 'ok');
+  });
   const restore = restoreFromMeta;
   restoreFromMeta = function(meta) {
     if (isGenerating) return [];
@@ -341,8 +428,8 @@ window.VoidEngines = (() => {
       switchEngine(target).then(() => restoreFromMeta(meta));
       return ['ENGINE'];
     }
-    if (meta?.qwenClip || meta?.mossClip || meta?.desireClip || meta?.moodyClip) $('engine-clip').value = meta.moodyClip || meta.desireClip || meta.mossClip || meta.qwenClip;
-    if (meta?.qwenVae || meta?.mossVae || meta?.desireVae || meta?.moodyVae) $('engine-vae').value = meta.moodyVae || meta.desireVae || meta.mossVae || meta.qwenVae;
+    if (meta?.qwenClip || meta?.mossClip || meta?.desireClip || meta?.moodyClip || meta?.animaClip) $('engine-clip').value = meta.animaClip || meta.moodyClip || meta.desireClip || meta.mossClip || meta.qwenClip;
+    if (meta?.qwenVae || meta?.mossVae || meta?.desireVae || meta?.moodyVae || meta?.animaVae) $('engine-vae').value = meta.animaVae || meta.moodyVae || meta.desireVae || meta.mossVae || meta.qwenVae;
     if (meta?.mossShift !== undefined) $('moss-shift').value = meta.mossShift;
     if (isKlein() && meta?.kleinStrength !== undefined) $('klein-strength').value = meta.kleinStrength;
     if (meta?.batch && !isKlein()) setBatch(meta.batch, null);
@@ -373,13 +460,14 @@ window.VoidEngines = (() => {
         zImageClip:workflow['8'].inputs.clip_name, zImageVae:workflow['9'].inputs.vae_name};
     }
     const sample = workflow['5'].inputs;
-    const size = isMoss() ? sample : workflow['4'].inputs;
+    // A Moody image-to-image graph has no EmptyFlux2LatentImage: the size lives on its ImageScale node.
+    const size = isMoss() ? sample : (((isDesireX() || isAnima()) && workflow['12']) || !workflow['4']) ? {width:Number($('size-w').value), height:Number($('size-h').value)} : (isMoody() && workflow['12'] ? workflow['12'] : workflow['4']).inputs;
     return {engine, prompt:task.prompt, negative:task.negative, width:size.width, height:size.height,
-      steps:sample.steps, cfg:sample.cfg, loras:[], batch:sample.batch_size || size.batch_size,
+      steps:sample.steps, cfg:sample.cfg, loras:isAnima() ? Object.values(workflow).filter(n => n.class_type === 'LoraLoaderModelOnly').map(n => ({name:n.inputs.lora_name, strength:n.inputs.strength_model})) : [], batch:sample.batch_size || size.batch_size || 1,
       ...(isMoss()
         ? {mossClip:workflow['2'].inputs.model_name, mossVae:workflow['3'].inputs.model_name, mossShift:sample.shift, sampler:'MOSS Euler', scheduler:'MOSS official'}
-        : {[isMoody() ? 'moodyClip' : isDesireX() ? 'desireClip' : 'qwenClip']:workflow['8'].inputs.clip_name,
-          [isMoody() ? 'moodyVae' : isDesireX() ? 'desireVae' : 'qwenVae']:workflow['9'].inputs.vae_name, sampler:sample.sampler_name, scheduler:sample.scheduler})};
+        : {[isMoody() ? 'moodyClip' : isDesireX() ? 'desireClip' : isAnima() ? 'animaClip' : 'qwenClip']:workflow['8'].inputs.clip_name,
+          [isMoody() ? 'moodyVae' : isDesireX() ? 'desireVae' : isAnima() ? 'animaVae' : 'qwenVae']:workflow['9'].inputs.vae_name, sampler:sample.sampler_name, scheduler:sample.scheduler})};
   }
-  return {adaptTask, isActive, supportsImageEdit, modeChanged:() => {if ((isKlein() || isZImage()) && info) updateStatus();}, switchEngine, loadModels, validate, buildWorkflow, missingComponents, captureMeta, getEngine:() => engine};
+  return {adaptTask, isActive, supportsImageEdit, modeChanged:() => {if ((isKlein() || isZImage() || isMoody() || isDesireX() || isAnima() || isQwen()) && info) updateStatus();}, switchEngine, loadModels, validate, buildWorkflow, missingComponents, captureMeta, getEngine:() => engine};
 })();

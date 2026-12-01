@@ -1,0 +1,19 @@
+/* Liquid Black Glass for RNG when embedded in VOID FULL (added by js/full-preview.js). Standalone RNG keeps its own look. */
+html.vg-embed body.ui-v4{
+  --bg:#030304; --bg1:#0a0a0d; --bg2:#111115; --bg3:#18181d;
+  --panel:#0a0a0d; --surface:#0a0a0d; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+  --text:#ececf1; --muted:#a9a9b6; --muted2:#74747f;
+  --accent:#dfe8ff; --accent2:#dfe8ff; --accent-text:#08080c;
+  --vl-accent:#dfe8ff; --vl-panel:#0a0a0d; --vl-line:rgba(255,255,255,.08); --vl-muted:#a9a9b6;
+  --green:#5fd39a; --radius:16px; --radius-sm:10px;
+  background-image:none; background-color:#030304;
+}
+html.vg-embed .tb-btn{border-radius:999px}
+html.vg-embed .tb-btn.primary{background:linear-gradient(180deg,#fff,#cdd8f2);color:#08080c;border-color:transparent;box-shadow:0 0 22px rgba(223,232,255,.3)}
+html.vg-embed .compose-tile.primary{border-color:rgba(223,232,255,.35);color:#eef3ff;background:rgba(223,232,255,.06)}
+html.vg-embed .slot.locked{border-color:rgba(223,232,255,.3);background:rgba(223,232,255,.04)}
+html.vg-embed :is(#char-like-btn,.prompt-format-launch .tb-btn,.workspace-heading .workspace-link,.action-tile){color:#ececf1;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.04)}
+html.vg-embed .rail-quick-btn.on{box-shadow:inset 2px 0 0 #dfe8ff}
+html.vg-embed .toast{color:#ececf1}
+html.vg-embed :is(button,a,input,select,textarea,summary):focus-visible{outline-color:#dfe8ff}
+html.vg-embed .ui-panel,html.vg-embed .panel{background:#0a0a0d}

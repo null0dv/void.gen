@@ -15,7 +15,7 @@ if (!(Test-Service 'http://127.0.0.1:8080/sd-dashboard.full.html')) {
     Start-Process -FilePath $python -WorkingDirectory $panel -WindowStyle Hidden -ArgumentList @('-m', 'http.server', '8080', '--bind', '127.0.0.1') -RedirectStandardOutput (Join-Path $root 'void-panel.log') -RedirectStandardError (Join-Path $root 'void-panel-error.log')
 }
 if (!(Test-Service 'http://127.0.0.1:8090/api/status')) {
-    Start-Process -FilePath $python -WorkingDirectory $root -WindowStyle Hidden -ArgumentList @(('"'+(Join-Path $PSScriptRoot 'void_mobile.py')+'"')) -RedirectStandardOutput (Join-Path $root 'void-mobile.log') -RedirectStandardError (Join-Path $root 'void-mobile-error.log')
+    Start-Process -FilePath $python -WorkingDirectory $root -WindowStyle Hidden -ArgumentList @(('"'+(Join-Path $root 'void_mobile.py')+'"')) -RedirectStandardOutput (Join-Path $root 'void-mobile.log') -RedirectStandardError (Join-Path $root 'void-mobile-error.log')
 }
 Write-Host 'Waiting for ComfyUI...'
 for ($attempt = 0; $attempt -lt 90; $attempt++) {

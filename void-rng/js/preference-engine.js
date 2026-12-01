@@ -191,6 +191,12 @@
       ingestTagMap(model, s.tags || extractTagsFromSlots(s.slots || {}), w, label);
     });
 
+    // 共用辭庫從作品學到的組合（收藏／4～5 星），由 lexicon-sync.js 從電腦拉回
+    (global.VOID_GALLERY_SAMPLES || []).forEach(s => {
+      if (!s) return;
+      ingestTagMap(model, s.tags || extractTagsFromSlots(s.slots || {}), sampleWeight(s.meta, STORED_WEIGHT), 'gallery');
+    });
+
     if (typeof global.getUserLearnedTemplates === 'function') {
       global.getUserLearnedTemplates().forEach(t => addTpl(t, 4, 'learned'));
     }

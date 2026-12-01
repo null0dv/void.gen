@@ -37,7 +37,6 @@
   function readiness(all) {
     if (window.VoidRecognition?.isBusy()) return '正在辨識圖片，請稍候或取消。';
     if (window.voidGalleryClearing) return '正在清空圖庫，請稍候。';
-    if (innerWidth <= 900) return '手機版已暫停，請使用電腦開啟。';
     if (currentMode === 'img2txt') return img2txtBase64 ? '圖片已載入，可按「辨識提示詞」開始。' : '請上傳圖片，使用「辨識提示詞」操作。';
     if (!cloud() && !window.voidApiOnline) return '尚未連接 ComfyUI，請重新連線。';
     if (window.VoidEngines?.isActive() && VoidEngines.missingComponents().length) return '引擎元件尚未就緒，請查看模型區提示。';
@@ -150,7 +149,7 @@
   addLora.id = 'vd-add-lora'; $('lora-body').append(addLora);
   const toolbar = $('gallery-toolbar');
   const sorting = make('select',{class:'sel','aria-label':'圖庫排序'});
-  [['time','最新圖片'],['model','依模型'],['rating','依評分']].forEach(([value,label]) => sorting.append(make('option',{value},label)));
+  [['time','最新圖片'],['old','最舊圖片'],['model','依模型'],['rating','依評分']].forEach(([value,label]) => sorting.append(make('option',{value},label)));
   sorting.addEventListener('change', () => sortGallery(sorting.value));
   toolbar.querySelectorAll('[data-sort]').forEach(b => b.hidden = true);
   if (toolbar.firstElementChild?.tagName === 'SPAN') toolbar.firstElementChild.hidden = true;
@@ -161,9 +160,7 @@
   $('gallery-empty').append(make('p',{class:'vd-empty-help'},'從左側選擇模型、輸入提示詞，再生成第一張圖片。圖片會顯示在這裡。'));
   document.querySelectorAll('.mode-btn').forEach((b,i) => b.textContent = ['文生圖','圖生圖','圖片辨識'][i]);
   $('interrogate-btn').textContent = '辨識提示詞';
-  const paused = make('section',{id:'vd-mobile-paused'});
-  paused.append(make('div',{},'VOID.gen / DESKTOP'),make('h1',{},'手機版已暫停使用'),make('p',{},'VOID.GEN 後續僅維護桌面版。請使用電腦開啟；現有任務與圖片資料不會因此刪除。'));
-  document.body.append(paused,make('div',{id:'vd-toast',hidden:'',role:'status'}));
+  document.body.append(make('div',{id:'vd-toast',hidden:'',role:'status'}));
   const dialog = make('dialog',{id:'vd-confirm','aria-labelledby':'vd-confirm-title','aria-describedby':'vd-confirm-body'});
   dialog.append(make('h2',{id:'vd-confirm-title'}),make('p',{id:'vd-confirm-body'}));
   const actions = make('div',{class:'vd-dialog-actions'});
@@ -186,7 +183,6 @@
   });
   document.addEventListener('keydown', e => {
     const el = e.target;
-    if (innerWidth <= 900) { e.stopImmediatePropagation(); return; }
     if (e.key === 'Escape') more.open = false;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('[role="button"]') && !el.matches('button,input,textarea,select')) {
       e.preventDefault(); el.click();
