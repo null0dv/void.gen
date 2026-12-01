@@ -37,6 +37,8 @@
 !void-desktop.css
 !void-glass.css
 !js/void-desktop.js
+!js/void-prompt-edit.js
+!js/void-dressing-link.js
 !js/void-rng-bridge.js
 
 !js/void-studio.js
