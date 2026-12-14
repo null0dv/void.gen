@@ -1,5 +1,5 @@
-const CACHE='void-pocket-v59-rng-draw';
-const ASSETS=['/','/style.css','/app.js?v=49','/dressing/edit-studio.js?v=3','/dressing/edit-studio.css?v=1','/lexicon-store.js?v=33','/prompt-formatter.js?v=33','/p-format-core.js?v=33','/manifest.webmanifest','/icon.svg','/icon-192.png','/icon-512.png'];
+const CACHE='void-pocket-v92-chibi';
+const ASSETS=['/','/pixel-converter.html?v=4','/pixel-converter.js?v=2','/style.css','/app.js?v=68','/quick-edit.js?v=5','/dressing/edit-studio.js?v=3','/dressing/edit-studio.css?v=1','/lexicon-store.js?v=33','/prompt-formatter.js?v=33','/p-format-core.js?v=41','/manifest.webmanifest','/icon.svg','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('void-pocket-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

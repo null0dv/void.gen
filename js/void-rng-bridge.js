@@ -14,7 +14,7 @@
       if (frame.getAttribute('src') && frame.contentDocument?.readyState === 'complete') frameReady = Promise.resolve();
       else {
         frameReady = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
-        if (!frame.getAttribute('src')) frame.src = 'void-rng/index.html?embed=full&v=glass1';
+        if (!frame.getAttribute('src')) frame.src = 'void-rng/index.html?embed=full&v=glass2';
       }
     }
     return frameReady;
@@ -45,13 +45,18 @@
       });
       if (!prompt) throw new Error('這次沒抽到提示詞，請確認 RNG 頁有勾選欄位');
       if (prompt.length > 20000) throw new Error('提示詞超過 20,000 字元');
+      // Z-Image / Klein read sentences: roll straight into D format (same as Pocket).
+      let text = prompt, dFormat = false;
+      if (['zimage', 'klein'].includes(window.VoidEngines?.getEngine?.()) && window.VoidPFormat?.describe) {
+        try { const converted = VoidPFormat.describe(prompt, {formatter: VoidPromptFormatter, lexicon: VoidLexicon}); if (converted.count) { text = converted.text; dFormat = true; } } catch { /* keep tags */ }
+      }
       if (currentMode === 'img2txt') setMode('txt2img');
       const editor = document.getElementById('te-prompt');
       if (!editor) throw new Error('請先選擇草稿');
-      editor.value = prompt;
+      editor.value = text;
       editor.dispatchEvent(new Event('input', {bubbles:true}));
       localStorage.setItem('sd-tasks', JSON.stringify(tasks));
-      setStatus('已從 RNG 隨機抽一組提示詞', 'ok');
+      setStatus(dFormat ? '已從 RNG 隨機抽一組提示詞 · D 格式' : '已從 RNG 隨機抽一組提示詞', 'ok');
     } catch (error) {
       setStatus('隨機抽詞失敗：' + error.message, 'err');
     } finally {

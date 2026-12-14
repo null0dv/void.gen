@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151322">
+<meta name="description" content="在瀏覽器內把圖片轉成固定色盤的像素 PNG。">
+<title>像素轉換機｜VOID</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, "Microsoft JhengHei", sans-serif; background: #151322; color: #f4efff; --ink: #151322; --panel: #211e33; --border: #3e3956; --muted: #b9afce; --accent: #d3c1ff; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(1200px, calc(100% - 64px)); margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--border); }
+  .brand, .eyebrow, .meta { font: 700 .8rem/1.3 ui-monospace, Consolas, monospace; letter-spacing: .1em; }
+  .brand { display: flex; align-items: center; gap: 11px; color: var(--accent); }
+  .mark { width: 19px; height: 19px; background: var(--accent); clip-path: polygon(33% 0, 66% 0, 66% 33%, 100% 33%, 100% 66%, 66% 66%, 66% 100%, 33% 100%, 33% 66%, 0 66%, 0 33%, 33% 33%); }
+  .privacy, .meta, .help { color: var(--muted); font-size: .875rem; }
+  .intro { padding: clamp(30px, 5vw, 62px) 0 26px; }
+  h1 { font-size: clamp(2.5rem, 6vw, 5.25rem); letter-spacing: -.055em; line-height: 1.12; margin: 0 0 12px; }
+  p { margin: 0; line-height: 1.65; }
+  .intro p { color: var(--muted); }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 294px; gap: 16px; align-items: start; }
+  .preview, aside { border: 1px solid var(--border); background: var(--panel); border-radius: 14px; }
+  .preview { overflow: hidden; }
+  .preview-head, .preview-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 17px; }
+  h2 { margin: 0; font-size: 1rem; }
+  .views { display: inline-flex; border: 1px solid var(--border); background: var(--ink); border-radius: 8px; padding: 3px; }
+  button { font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .views button { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 5px; white-space: nowrap; }
+  .views button[aria-pressed="true"] { color: var(--ink); background: var(--accent); }
+  .stage { display: grid; place-items: center; height: clamp(255px, 41vw, 470px); padding: clamp(10px, 2vw, 22px); background: #10101c; border-block: 1px solid var(--border); }
+  .stage canvas { display: block; max-width: 100%; max-height: 100%; object-fit: contain; background: repeating-conic-gradient(#29253c 0 25%, #39344b 0 50%) 50% / 20px 20px; }
+  #pixels { image-rendering: pixelated; }
+  .stage [hidden] { display: none; }
+  #filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dimensions { white-space: nowrap; }
+  aside { padding: 16px; }
+  .drop { display: grid; justify-items: center; gap: 8px; text-align: center; width: 100%; padding: 23px 8px; background: #2c2444; border: 1px dashed #9480c2; border-radius: 10px; color: #f4efff; }
+  .drop:hover, .drop.dragging { background: #3d305c; }
+  .drop svg { width: 28px; color: var(--accent); }
+  .drop small { font-weight: 400; color: var(--muted); font-size: .855rem; }
+  .style { margin: 17px 0; padding: 15px 0; border-block: 1px solid var(--border); }
+  .style .eyebrow { color: var(--accent); margin-bottom: 6px; }
+  .swatches { display: grid; grid-template-columns: repeat(16, 1fr); height: 22px; margin: 12px 0 6px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .download { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; background: var(--accent); color: var(--ink); border: 0; border-radius: 8px; padding: 11px 10px; }
+  .download:hover { background: #e7dcff; }
+  .download:disabled { opacity: .5; cursor: wait; }
+  .download svg { width: 20px; }
+  #status { margin: 10px 0 0; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+  #status[data-error] { color: #ffb2af; }
+  footer { padding: 20px 0 28px; }
+  @media (max-width: 750px) {
+    main { width: calc(100% - 32px); }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .stage { height: clamp(215px, 65vw, 400px); }
+  }
+
+  .header-links { display: flex; gap: 8px 18px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .header-links a { color: var(--accent); font-size: .875rem; text-underline-offset: .25em; }
+  .style label { display: block; color: var(--accent); font-size: .875rem; font-weight: 700; margin-bottom: 6px; }
+  .style select { width: 100%; min-height: 44px; padding: 8px 34px 8px 10px; border: 1px solid #54496c; border-radius: 7px; background: #181627; color: #f4efff; font: inherit; font-size: .875rem; appearance: none; background-image: linear-gradient(45deg,transparent 50%,#d3c1ff 50%),linear-gradient(135deg,#d3c1ff 50%,transparent 50%); background-position: right 15px center,right 10px center; background-size: 5px 5px;background-repeat:no-repeat; }
+  .style select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .style #palette-count { margin-bottom: 14px; }
+  .swatches { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
+  @media(max-width:500px){.header-links .privacy{display:none}.intro{padding-top:24px}.stage{height:clamp(190px,56vw,330px)}}
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"></span>PIXEL PRESS</div>
+    <div class="header-links"><span class="privacy">瀏覽器本機處理</span><a class="return-link" href="/">返回 Pocket</a></div>
+  </header>
+  <section class="intro">
+    <h1>像素轉換機</h1>
+    <p>選一張圖片，挑色盤和格數，看結果再下載。</p>
+  </section>
+  <section class="workspace" aria-label="圖片轉換工作區">
+    <div class="preview">
+      <div class="preview-head">
+        <h2>圖片預覽</h2>
+        <div class="views" role="group" aria-label="預覽模式">
+          <button id="show-original" type="button" aria-pressed="false">原圖</button>
+          <button id="show-pixels" type="button" aria-pressed="true">像素圖</button>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="original" role="img" aria-label="原圖預覽" hidden></canvas>
+        <canvas id="pixels" role="img" aria-label="像素圖預覽"></canvas>
+      </div>
+      <div class="preview-foot">
+        <span class="meta" id="filename">示範圖 · 山谷暮色</span>
+        <span class="meta" id="dimensions"></span>
+      </div>
+    </div>
+    <aside aria-label="轉換控制">
+      <input id="file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+      <button id="drop" class="drop" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 4-6 5 7"/><circle cx="8" cy="8" r="1"/></svg>
+        <span>選擇或拖入圖片</span>
+        <small>JPG、PNG、WebP · 最高 25 MB</small>
+      </button>
+      <div class="style">
+        <label for="palette">配色</label>
+        <select id="palette">
+          <option value="dusk">暮色街機</option>
+          <option value="handheld">掌機綠</option>
+          <option value="neon">冷調霓虹</option>
+          <option value="ink">暖調印刷</option>
+          <option value="gray">黑白灰階</option>
+        </select>
+        <div id="swatches" class="swatches" aria-hidden="true"></div>
+        <p class="help" id="palette-count">16 色</p>
+        <label for="grid-size">像素尺寸</label>
+        <select id="grid-size">
+          <option value="reference">參考圖 · 207 × 266 上限</option>
+          <option value="32">最長邊 32 格</option>
+          <option value="48">最長邊 48 格</option>
+          <option value="64">最長邊 64 格</option>
+          <option value="96">最長邊 96 格</option>
+          <option value="128">最長邊 128 格</option>
+          <option value="192">最長邊 192 格</option>
+          <option value="266">最長邊 266 格</option>
+          <option value="315">細緻參考 · 最長邊 315 格</option>
+          <option value="384">最長邊 384 格</option>
+          <option value="512">超細 · 最長邊 512 格</option>
+        </select>
+      </div>
+      <button id="download" class="download" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+        下載 PNG
+      </button>
+      <p id="status" role="status" hidden></p>
+    </aside>
+  </section>
+  <footer class="help">保留原圖比例與透明背景。PNG 以整數倍放大，像素邊緣保持清晰。</footer>
+</main>
+<script src="pixel-converter.js?v=2" defer></script>
+</body>
+</html>

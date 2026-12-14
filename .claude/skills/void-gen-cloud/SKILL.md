@@ -114,6 +114,8 @@ G4 常回 `Service Unavailable`。`colab_cli.py` 每台最多等 `--wait` 秒（
 | 開機後第一個上傳或指令卡好幾分鐘 | 新機器的 kernel 還在暖機，正常；等它跑完，不要重開 |
 | 雲端 VOID 啟動失敗、`ImportError` 或缺檔 | 根目錄後台多讀了新檔，加進 `colab_cli.py` 的 `GATEWAY_FILES` |
 | `A new version of Colab CLI is available` | 只是提示，不影響；要關就在 `~/.config/colab-cli/settings.json` 設 `"enable_update_check": false`（改使用者設定前先問） |
+| Wan `motion` 跑到一半 `Connection refused`，`dmesg` 有 `oom-kill` | T4 系統記憶體只有 12GB，Wan 高／低噪兩個模型換手時被砍。Wan 一律 `start --gpu L4,A100`，別讓它退到 T4（2026-12-04） |
+| `CLIPLoaderGGUF` 報 protobuf `Gencode/Runtime` 版本不相容 | Colab 內建 protobuf 太舊；`colab_vm.py` 裝新節點後會升到 `>=7.36`，舊機器手動 `pip install -U 'protobuf>=7.36'` 再重啟服務（2026-12-04） |
 | H3 影片「兩張圖錯亂」 | 描述和 `first.png` 不一致，照圖重寫 |
 
 ## 交代結果

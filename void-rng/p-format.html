@@ -20,12 +20,12 @@
       <section class="pane">
         <div class="pane-head"><label for="p-input">輸入 Prompt 或描述</label><span id="p-input-count">0 字</span></div>
         <textarea id="p-input" placeholder="" spellcheck="false" maxlength="100000" autofocus></textarea>
-        <div class="actions"><button type="button" class="primary" id="p-run">轉成 P 格式</button><button type="button" id="p-clear">清空</button><small>Ctrl + Enter 立即轉換</small></div>
+        <div class="actions"><button type="button" class="primary" id="p-run">轉成 P 格式</button><button type="button" id="d-run" title="英文自然語句，給 Z-Image 與 Klein 9B">轉成 D 格式</button><button type="button" id="p-clear">清空</button><small>Ctrl + Enter 立即轉換</small></div>
       </section>
       <section class="pane">
-        <div class="pane-head"><label for="p-output">P 格式輸出</label><span>8 BLOCKS · ENGLISH TAGS</span></div>
+        <div class="pane-head"><label for="p-output" id="p-output-label">P 格式輸出</label><span id="p-output-kind">8 BLOCKS · ENGLISH TAGS</span></div>
         <textarea id="p-output" readonly spellcheck="false"></textarea>
-        <div class="actions"><button type="button" id="p-copy" disabled>複製 P 格式</button><small>標題與順序固定保留</small></div>
+        <div class="actions"><button type="button" id="p-copy" disabled>複製 P 格式</button><small id="p-copy-note">標題與順序固定保留</small></div>
       </section>
     </div>
     <p class="status" id="p-status" role="status" aria-live="polite">貼上 Prompt，會自動在本機分類。</p>
@@ -34,7 +34,7 @@
   </main>
   <script src="js/lexicon-store.js"></script>
   <script src="js/prompt-formatter.js"></script>
-  <script src="js/p-format-core.js"></script>
-  <script src="js/p-format-app.js"></script>
+  <script src="js/p-format-core.js?v=41"></script>
+  <script src="js/p-format-app.js?v=2"></script>
 </body>
 </html>

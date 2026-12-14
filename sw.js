@@ -1,18 +1,20 @@
 // Bump CACHE when static assets change (Full V3 panel)
-const CACHE = "sd-panel-desktop-v86-glass";
+const CACHE = "sd-panel-desktop-v111-chroma-klein-true";
 const PRECACHE = [
+  "./mobile/pixel-converter.html?v=4",
+  "./mobile/pixel-converter.js?v=2",
   "./js/void-dressing-link.js?v=1",
   "./js/void-image-drop.js?v=3",
   "./void-layout.css?v=5",
   "./void-glass.css?v=1",
   "./js/void-layout.js?v=2",
-  "./js/void-studio.js?v=14",
+  "./js/void-studio.js?v=15",
   "./js/void-motion-graph.js?v=3",
-  "./js/void-rng-bridge.js?v=4",
-  "./js/void-shared-gallery.js?v=15",
+  "./js/void-rng-bridge.js?v=6",
+  "./js/void-shared-gallery.js?v=16",
   "./js/void-mobile-link.js?v=1",
-  "./js/void-recognition.js?v=3",
-  "./js/void-engines.js?v=21",
+  "./js/void-recognition.js?v=6",
+  "./js/void-engines.js?v=31",
   "./void-desktop.css?v=29.4",
   "./js/void-desktop.js?v=32.3-glass",
   "./sd-dashboard.full.html",

@@ -16,8 +16,8 @@
     ['pose', /\b(?:holding|carrying|reaching|touching|walking|standing|sitting|running|jumping|reading|leaning|kneeling|crouching|dancing|lying|sleeping|flying|floating|arms?|hands?|legs?|feet|crossed|looking at viewer|looking away|looking back|looking up|looking down|full body|upper body|cowboy shot|portrait|close up|closeup|low angle|high angle|eye level|from above|from below|from behind|front view|side view|back view|profile|dutch angle|camera|composition|centered|symmetrical|rule of thirds|foreshortening|perspective)\b/i],
     ['face', /\b(?:eyes?|eyebrows?|eyelashes?|eyeliner|eyeshadow|pupils?|iris|irises|heterochromia|expression|smile|smiling|grin|grinning|frown|frowning|laughing|blush|blushing|freckles|dimples|tears?|crying|lips?|mouth|teeth|nose|fangs|makeup|gaze|serious|calm|angry|happy|sad|surprised|embarrassed)\b/i],
     ['details', /\b(?:hair|hairstyle|ponytail|twintails|braids?|bob cut|bangs|ahoge|beard|mustache|earrings?|necklace|bracelet|brooch|jewelry|jewellery|ribbon|hairpin|hairclip|glasses|goggles|headband|headphones|accessories|tattoo|scar|skin|wings?|tails?|horns?|cat ears|fox ears|animal ears|pointy ears|elf ears|kemonomimi|antennae)\b/i],
-    ['outfit', /\b(?:coat|jacket|shirt|t shirt|blouse|sweater|hoodie|dress|skirt|trousers|pants|shorts|jeans|uniform|suit|vest|scarf|boots|shoes|sneakers|sandals|gloves|hat|cap|cape|cloak|armor|armour|kimono|yukata|robe|apron|belt|socks|stockings|tights|sleeves?|collar|hood|clothes|clothing|outfit|costume|fabric|leather|denim|silk|satin|velvet|lace|cotton|linen|wool|unbuttoned|unzipped)\b/i],
-    ['env', /\b(?:background|city|forest|trees?|mountains?|ocean|sea|beach|street|road|alley|room|library|garden|flowers?|rain|rainy|snow|snowy|sunlight|moonlight|daylight|lighting|sunset|sunrise|dawn|dusk|night|daytime|golden hour|blue hour|soft light|hard light|rim light|backlight|backlit|ambient light|volumetric|shadows?|bokeh|depth of field|fog|mist|indoors|outdoors|interior|exterior|studio|window|bench|clouds?|sky|water|river|lake|castle|ruins?|cafe|café|neon|spotlight|light rays|light from|light source|sunbeam)\b/i],
+    ['outfit', /\b(?:coat|jacket|shirt|t shirt|blouse|sweater|hoodie|dress|skirt|trousers|pants|shorts|jeans|uniform|suit|vest|scarf|boots|shoes|sneakers|sandals|heels|high heels|loafers|mary janes|flats|bikini|swimsuit|lingerie|bra|panties|leotard|bodysuit|pantyhose|thighhighs|thigh highs|kneehighs|garter|corset|camisole|crop top|tank top|frills?|maid|school uniform|serafuku|gloves|hat|cap|cape|cloak|armor|armour|kimono|yukata|robe|apron|belt|socks|stockings|tights|sleeves?|collar|hood|clothes|clothing|outfit|costume|fabric|leather|denim|silk|satin|velvet|lace|cotton|linen|wool|unbuttoned|unzipped)\b/i],
+    ['env', /\b(?:background|city|forest|trees?|mountains?|ocean|sea|beach|street|road|alley|room|bedroom|bathroom|kitchen|classroom|office|hallway|corridor|stairs|bed|sofa|couch|pool|park|shop|store|train|stage|balcony|rooftop|library|garden|flowers?|rain|rainy|snow|snowy|sunlight|moonlight|daylight|lighting|sunset|sunrise|dawn|dusk|night|daytime|golden hour|blue hour|soft light|hard light|rim light|backlight|backlit|ambient light|volumetric|shadows?|bokeh|depth of field|fog|mist|indoors|outdoors|interior|exterior|studio|window|bench|clouds?|sky|water|river|lake|castle|ruins?|cafe|café|neon|spotlight|light rays|light from|light source|sunbeam)\b/i],
     ['styleRef', /\b(?:watercolor|watercolour|oil painting|pencil sketch|charcoal|drawing|illustration|anime|manga|comic|cartoon|pixel art|art nouveau|impressionism|photorealistic|realistic|realism|semi realistic|cel shading|cell shading|flat color|lineart|line art|concept art|digital art|3d|2d|monochrome|grayscale|greyscale|palette|pastel|muted colors|vibrant colors|saturated|desaturated|warm tones|cool tones|cinematic|film grain|vintage|retro|gothic|surrealism|fantasy art|by [a-z])\b/i],
     ['subject', /\b(?:solo|duo|group|adult|adults|woman|women|man|men|girl|boy|person|people|character|traveler|traveller|warrior|mage|elf|human|robot|android|cyborg|knight|witch|young|middle aged|elderly|tall|short|slender|slim|muscular|athletic|petite|body|build|chibi|animal|cat|dog|dragon|creature)\b|\b\d+(?:girl|boy|woman|man|person)s?\b/i],
   ];
@@ -98,7 +98,100 @@
     return {fields, text: render(fields), negative: parsed.negative, count: Object.values(fields).flat().length,
       warnings: parsed.warnings, unresolved: [...new Set(unresolved)], uncertain: [...new Set(uncertain)], method: 'local'};
   }
-  const api = {sections, englishOnly, classify, render, local};
+  /* D format: natural-language English for Z-Image-Turbo / Klein 9B (Qwen3 text encoders read sentences, not tag soup).
+     Order: photo type → subject → face & hair → outfit → action → camera → scene → lighting. Quality/score tags and LoRA tokens are dropped. */
+  const cameraRe = /\b(?:full body|upper body|cowboy shot|portrait|close ?up|low angle|high angle|eye level|from above|from below|from behind|front view|side view|back view|profile|dutch angle|camera|composition|centered|symmetrical|rule of thirds|foreshortening|perspective|wide shot|medium shot|angle|selfie|pov|top down|top-down|bird.s eye|worm.s eye)\b/i;
+  const lightRe = /\b(?:lights?|lighting|lit|sunlight|moonlight|daylight|backlight|backlit|backlighting|shadows?|bokeh|depth of field|golden hour|blue hour|volumetric|neon|spotlight|glow|sunbeam)\b/i;
+  const adjRe = /^(?:young|adult|tall|short|slender|slim|muscular|athletic|petite|curvy|elderly|middle aged|cute|beautiful|mature)$/i;
+  const countMap = {'1girl': 'a girl', '1boy': 'a boy', '1woman': 'a woman', '1man': 'a man', '2girls': 'two girls', '2boys': 'two boys', '3girls': 'three girls', 'multiple girls': 'several girls', 'multiple boys': 'several boys'};
+  function cleanTag(tag) {
+    return String(tag).replace(/<[^>]*>/g, '').replace(/:\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?=[)\]]|$)/g, '')
+      .replace(/[()[\]{}]/g, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function list(items) { return items.length < 2 ? (items[0] || '') : items.slice(0, -1).join(', ') + ' and ' + items.at(-1); }
+  const cap = text => text.charAt(0).toUpperCase() + text.slice(1);
+  function natural(fields, extra = []) {
+    const pick = key => (fields[key] || []).map(cleanTag).filter(tag => tag && !/^(?:BREAK|AND)$/i.test(tag) && !/^score \d/i.test(tag));
+    const style = pick('styleRef'), subjectTags = pick('subject');
+    const solo = subjectTags.some(tag => /^solo$/i.test(tag));
+    // The P classifier parks every unknown tag in Subject; D sorts them again so the opening sentence stays "of a girl".
+    const sort = {figure: [], person: [], action: [], scene: [], light: [], look: [], wear: [], misc: []};
+    const counts = [], adjs = [];
+    for (const tag of subjectTags) {
+      if (/^solo$/i.test(tag)) continue;
+      const lower = tag.toLowerCase();
+      if (countMap[lower]) counts.push(countMap[lower]);
+      else if (adjRe.test(tag)) adjs.push(lower);
+      else if (/\b(?:underwear|footwear|barefoot|belts?|nude|naked|topless|bottomless|ribbons?|bows?)\b/i.test(tag)) sort.wear.push(tag);
+      else if (/\b(?:breasts?|nipples?|navel|collarbone|thighs?|hips?|waist|body|build|frame|proportions|figure|legs?|skin|curves?|abs|stomach|belly|shoulders?|chest|butt|ass)\b/i.test(tag)) sort.figure.push(tag);
+      else if (/\b(?:pose|posing|gesture|sign|tilt|knee up|trembling|sweat\w*|hugging|holding|lying|sitting|standing|kneeling|squatting|stretching|leaning|tease|vibe)\b/i.test(tag)) sort.action.push(tag);
+      else if (/\b(?:lights?|lighting|highlights?|glow\w*|shine|sparkles?)\b/i.test(tag)) sort.light.push(tag);
+      else if (/\b(?:atmosphere|setting|background|room|scene|weather|steam\w*)\b/i.test(tag)) sort.scene.push(tag);
+      else if (/\b(?:aesthetic|shading|linework|design|textures?|effects?|detail\w*|style|art|palette|rendering|painterly|charm)\b/i.test(tag)) sort.look.push(tag);
+      else if (/(?:girl|boy|woman|\bman|lady|person|female|\bmale|character|maid|\belf|witch|idol|student)\b/i.test(tag)) sort.person.push(tag);
+      else sort.misc.push(tag);
+    }
+    const nouns = [counts[0], ...sort.person].filter(Boolean), others = counts.slice(1);
+    const plural = counts.some(noun => /^(?:two|three|several)\b/i.test(noun)) || (!counts.length && nouns.some(noun => /\b(?:girls|boys|women|men|people|group|duo)\b/i.test(noun)));
+    const allTags = Object.values(fields).flat().join(' ');
+    const guess = /(?:girl|woman|female|lady)\b|\bcat ears\b|\bdress\b|\bskirt\b/i.test(allTags) ? 'girl' : /(?:boy|\bman)\b/i.test(allTags) ? 'man' : 'person';
+    const head = counts.length ? counts[0].replace(/^(a|an)\s+/i, '') : guess;
+    if (!counts.length) nouns.unshift('a ' + guess);
+    const subject = head ? (plural ? '' : /^[aeiou]/i.test(adjs[0] || head) ? 'an ' : 'a ') + [...adjs, head].join(' ') : '';
+    const people = nouns.slice(1);
+    const moodRe = /\b(?:atmosphere|mood|vibe)\b/i;
+    const camExtra = [...sort.misc, ...sort.action].filter(tag => cameraRe.test(tag));
+    sort.misc = sort.misc.filter(tag => !cameraRe.test(tag));
+    sort.action = sort.action.filter(tag => !cameraRe.test(tag));
+    const he = plural ? 'They' : /\b(?:girl|woman|she|lady|female|witch)\b/i.test(head) ? 'She' : /\b(?:boy|man|he|male|knight)\b/i.test(head) ? 'He' : 'The subject';
+    const is = he === 'They' ? 'are' : 'is', has = he === 'They' ? 'have' : 'has';
+    const realistic = style.some(tag => /photo|realistic|realism/i.test(tag)), anime = style.some(tag => /anime|manga|cel shading|cell shading/i.test(tag));
+    const medium = realistic ? 'A realistic photograph' : anime ? 'An anime-style illustration' : style.length ? 'An image' : 'A photograph';
+    const restStyle = [...style.filter(tag => !/^(?:photo|photorealistic|realistic|realism|anime|anime style)$/i.test(tag)), ...sort.look];
+    const pose = pick('pose'), camera = [...pose.filter(tag => cameraRe.test(tag)), ...camExtra], action = [...pose.filter(tag => !cameraRe.test(tag)), ...sort.action];
+    const envAll = [...pick('env'), ...sort.scene, ...sort.light], mood = envAll.filter(tag => moodRe.test(tag)), env = envAll.filter(tag => !moodRe.test(tag));
+    const verbish = tag => /^\w+ing\b|^(?:looking|in tears)\b/i.test(tag);
+    const exprRe = /\b(?:smil\w*|grin\w*|laugh\w*|blush\w*|frown\w*|crying|tears|expression|open mouth|closed eyes|wink\w*)\b/i;
+    const faceAll = pick('face'), expr = faceAll.filter(tag => exprRe.test(tag)), look = [...faceAll.filter(tag => !exprRe.test(tag)), ...pick('details')];
+    const art = tag => /^(?:a|an|the|two|three|several)\s/i.test(tag) || /s$/i.test(tag) && !/(?:dress|glass)$/i.test(tag) || /^(?:lace|silk|leather|denim|cotton|satin|velvet)$/i.test(tag) ? tag : (/^[aeiou]/i.test(tag) ? 'an ' : 'a ') + tag;
+    const outfit = [...pick('outfit'), ...sort.wear.filter(tag => !/^(?:barefoot|nude|naked|topless|bottomless)$/i.test(tag))].map(art);
+    const bare = sort.wear.filter(tag => /^(?:barefoot|nude|naked|topless|bottomless)$/i.test(tag));
+    const timeRe = /^(?:sunset|sunrise|dawn|dusk|night|daytime|golden hour|blue hour|evening|morning|noon)$/i;
+    const lines = [`${medium}${subject ? ' of ' + subject : ''}${solo && !plural ? ', alone in the frame' : ''}.`];
+    if (people.length) lines.push(`${he} ${is} ${list(people.map(tag => plural || /^(?:a|an|the)\s/i.test(tag) ? tag : (/^[aeiou]/i.test(tag) ? 'an ' : 'a ') + tag))}.`);
+    if (others.length) lines.push(`Also present: ${list(others)}.`);
+    if (sort.figure.length) lines.push(`${he} ${has} ${list(sort.figure)}.`);
+    if (look.length) lines.push(`${he} ${has} ${list(look)}.`);
+    if (outfit.length) lines.push(`${he} ${is} wearing ${list(outfit)}${bare.length ? ', ' + list(bare) : ''}.`);
+    else if (bare.length) lines.push(`${he} ${is} ${list(bare)}.`);
+    const exprWords = expr.map(tag => ({smile: 'smiling', blush: 'blushing', grin: 'grinning', frown: 'frowning', wink: 'winking', tears: 'in tears'})[tag.toLowerCase()] || tag);
+    const doing = [...action, ...exprWords].filter(verbish), gestures = action.filter(tag => !verbish(tag)), faces = exprWords.filter(tag => !verbish(tag));
+    if (doing.length) lines.push(`${he} ${is} ${list(doing)}.`);
+    if (gestures.length) lines.push(`${he} ${is} posing with ${list(gestures.map(tag => /(?:pose|gesture|sign|tilt)$/i.test(tag) ? art(tag) : tag))}.`);
+    if (faces.length) lines.push(`${he} ${has} ${list(faces.map(art))}.`);
+    if (camera.length) lines.push(`The shot is framed as ${list(camera)}.`);
+    const time = env.filter(tag => timeRe.test(tag)), light = env.filter(tag => !timeRe.test(tag) && lightRe.test(tag)), place = env.filter(tag => !timeRe.test(tag) && !lightRe.test(tag));
+    const prepRe = /^(?:on|in|at|by|under|inside|near)\s/i, spots = place.filter(tag => prepRe.test(tag)), areas = place.filter(tag => !prepRe.test(tag));
+    if (areas.length || spots.length || time.length) lines.push(`The scene is set${areas.length ? ' in ' + list(areas.map(tag => /^(?:indoors|outdoors)$/i.test(tag) ? tag : art(tag).replace(/^an? (?=(?:rainy|snowy)\b|\w+s$)/i, ''))) : ''}${spots.length ? (areas.length ? ', ' : ' ') + list(spots) : ''}${time.length ? ' at ' + list(time) : ''}.`);
+    if (light.length) lines.push(`The lighting is ${list(light)}.`);
+    if (mood.length) lines.push(`The mood is ${list(mood.map(tag => tag.replace(/\s+(?:atmosphere|mood|vibe)$/i, '')))}.`);
+    if (restStyle.length) lines.push(`The overall look is ${list(restStyle)}.`);
+    if (sort.misc.length) lines.push(`Also in the image: ${list(sort.misc)}.`);
+    const leftover = extra.map(cleanTag).filter(Boolean);
+    if (leftover.length) lines.push(`Additional details: ${leftover.join('；')}.`);
+    return lines.join(' ');
+  }
+  function describe(text, deps) {
+    const result = local(text, deps);
+    // Qwen3 encoders read Chinese, so untranslated fragments ride along instead of being dropped.
+    // Mostly untranslatable input (e.g. whole Chinese sentences) stays as written; a thin English shell would only lose detail.
+    const usable = result.count >= 3 && result.unresolved.length <= result.count;
+    const sentence = usable ? natural(result.fields, result.unresolved) : '';
+    return {...result, text: sentence, count: usable ? result.count : 0, method: 'local-d'};
+  }
+  // Recognises text produced by natural(), so callers can skip a second (LLM) rewrite.
+  const isDescribed = text => /^An? (?:realistic photograph|anime-style illustration|image|photograph)\b/.test(String(text || '').trim()) && /\. [A-Z]/.test(String(text));
+  const api = {sections, englishOnly, classify, render, local, natural, describe, isDescribed};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VoidPFormat = api;
 })(typeof window === 'undefined' ? globalThis : window);

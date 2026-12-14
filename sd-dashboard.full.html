@@ -15,7 +15,7 @@
 <script src="js/void-gen-flow.js?v=29.3"></script>
 <script src="js/void-jszip-loader.js"></script>
 <script src="js/void-pwa.js"></script>
-<script src="js/void-shared-gallery.js?v=15"></script>
+<script src="js/void-shared-gallery.js?v=16"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
 :root {
@@ -254,6 +254,14 @@ body[data-generation-engine="zimage"] .neg-area{display:none}
 .preview-icon{font-size:22px;opacity:.2}
 .preview-loading{position:absolute;inset:0;background:rgba(9,8,12,.7);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .spinner-lg{width:22px;height:22px;border:2px solid rgba(255,255,255,.06);border-top-color:var(--accent2);border-radius:50%;animation:spin .7s linear infinite}
+.recent-strip{padding:0 12px 8px;flex-shrink:0}
+.recent-hdr{font-size:8.5px;letter-spacing:.12em;color:var(--muted);margin:0 2px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.recent-hdr small{font-size:8px;letter-spacing:0;color:var(--muted2)}
+.recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;max-height:156px;overflow-y:auto}
+.recent-thumb{padding:0;border:1px solid var(--line);border-radius:5px;background:rgba(0,0,0,.4);aspect-ratio:1;overflow:hidden;cursor:pointer;transition:border-color .15s,opacity .15s;opacity:.78}
+.recent-thumb:hover{opacity:1;border-color:var(--muted)}
+.recent-thumb.on{opacity:1;border-color:var(--text)}
+.recent-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .meta-list{padding:12px 14px;display:flex;flex-direction:column;gap:7px;flex:1;overflow:hidden}
 .meta-row{display:flex;justify-content:space-between;align-items:center}
 .meta-key{font-size:9.5px;color:var(--muted)}
@@ -803,6 +811,8 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
     <button type="button" class="full-workspace" data-full-view="queue" aria-pressed="false"><strong>任務</strong><small>佇列 · 執行進度</small></button>
   </nav>
   <div class="topbar-right">
+    <a class="tb-btn" href="mobile/pixel-converter.html?v=4" target="_blank" rel="noopener">像素轉換</a>
+    <a class="tb-btn" href="http://127.0.0.1:8090/chibi/" target="_blank" rel="noopener" title="照片轉會動的像素 Q 版小人（VOID CHIBI）">像素小人</a>
     <a class="tb-btn" href="void-motion.html" title="開啟影片庫與獨立轉影工具">影片庫 ↗</a>
     <button class="tb-btn" id="folder-btn" onclick="selectOutputFolder()" title="選擇 ComfyUI 輸出資料夾">FOLDER</button>
     <button class="tb-btn" onclick="saveTasks()">SAVE</button>
@@ -853,16 +863,14 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
             oninput="document.getElementById('denoise-val').textContent=parseFloat(this.value).toFixed(2);saveSettings()">
           <span class="param-val" id="denoise-val">0.75</span>
         </div>
-        <div id="klein-settings" hidden style="margin-top:8px">
-          <label for="klein-strength" class="sec-label">寫實 LoRA 強度</label>
-          <input id="klein-strength" class="size-input" type="number" min="0" max="2" step="0.05" value="0.8">
-        </div>
       </div>
 
       <div class="ss" id="img2txt-section" style="display:none">
         <label class="sec-label" for="recognition-engine">辨識引擎</label>
         <select class="sel" id="recognition-engine" aria-label="辨識引擎" style="margin-bottom:8px" onchange="VoidRecognition.selectEngine()">
           <option value="wd14">WD14 · 動漫標籤</option>
+          <option value="wdv3">WD Tagger v3（ViT）· 動漫標籤</option>
+          <option value="camie">Camie Tagger v2 · 動漫標籤</option>
           <option value="qwen">Qwen-VL · 照片／詳細描述</option>
           <option value="florence">Florence-2 · 輕量圖說</option>
         </select>
@@ -870,6 +878,7 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
         <div id="qwen-recognition-settings" hidden style="margin-bottom:10px">
           <label class="sec-label" for="recognition-style">輸出方式</label>
           <select class="sel" id="recognition-style" aria-label="辨識輸出方式" onchange="VoidRecognition.presetChanged()">
+            <option value="real">轉真人描述（英文）</option>
             <option value="prompt">英文生圖 prompt</option>
             <option value="zh">繁體中文描述</option>
             <option value="brief">簡短英文描述</option>
@@ -913,6 +922,14 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
           <span class="param-val" id="tagger-char-threshold-val">0.75</span>
         </div>
         </div>
+        <div id="camie-settings" hidden>
+          <div class="param-row" style="margin-top:10px;margin-bottom:6px">
+            <label class="param-name" for="camie-threshold">標籤門檻</label>
+            <input type="range" class="slider" id="camie-threshold" min="0.05" max="0.95" step="0.05" value="0.50"
+              oninput="document.getElementById('camie-threshold-val').textContent=parseFloat(this.value).toFixed(2)">
+            <span class="param-val" id="camie-threshold-val">0.50</span>
+          </div>
+        </div>
         <button id="interrogate-btn" onclick="runInterrogate()"
           style="width:100%;padding:8px;background:var(--bg3);border:1px solid var(--line2);border-radius:5px;color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:.08em;cursor:pointer">
           INTERROGATE
@@ -941,6 +958,7 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
           <option value="klein">FLUX.2 Klein 9B</option>
           <option value="desirex">Krea 2 Turbo</option>
           <option value="anima">Anima</option>
+          <option value="chroma">Chroma1-HD</option>
         </select>
         <div id="engine-components" hidden style="margin-top:10px">
           <div class="sec-label">文字編碼器</div>
@@ -1277,6 +1295,10 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
         <div class="preview-fs-btn" onclick="togglePreviewFullscreen()" title="Fullscreen">⤢</div>
       </div>
     </div>
+    <div class="recent-strip" id="recent-strip" hidden aria-label="最近生成">
+      <div class="recent-hdr">最近生成 <small>點選預覽 · 雙擊開大圖</small></div>
+      <div class="recent-grid"></div>
+    </div>
     <div class="meta-list">
       <div class="meta-row"><span class="meta-key">MODEL</span><span class="meta-val" id="m-model">—</span></div>
       <div class="meta-row"><span class="meta-key">SIZE</span><span class="meta-val" id="m-size">1024 × 1024</span></div>
@@ -1369,7 +1391,7 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
         <button type="button" class="tb-btn" id="studio-refresh-models" title="重新偵測本機模型">更新模型</button>
         <div id="studio-video-options" hidden>
           <label>長度 <select id="studio-seconds" class="sel"><option value="3">3 秒</option><option value="5" selected>5 秒</option></select></label>
-          <label>短邊 <select id="studio-size" class="sel"><option value="384">384 px</option><option value="480">480 px</option></select></label>
+          <label>畫質 <select id="studio-size" class="sel"><option value="fast">快速</option><option value="std">標準</option></select></label>
         </div>
         <select id="studio-template" class="sel" aria-label="指令範本"><option value="">指令範本</option><option value="outfit">角色換裝</option><option value="light">重打光</option><option value="motion">人物微動</option></select>
       </div>
@@ -1405,6 +1427,8 @@ body[data-full-view=library] #center-panel,body[data-full-view=queue] #center-pa
     </div>
     <div class="lb-topbar-right">
       <button type="button" class="lb-tb-btn" id="full-lightbox-studio">改圖／轉影</button>
+      <button type="button" class="lb-tb-btn" onclick="lbPixelConvert()">轉成像素圖</button>
+      <button type="button" class="lb-tb-btn" onclick="lbModel3d()">轉 3D</button>
       <button class="lb-tb-btn" title="Download" onclick="lbDownload()">↓</button>
 
       <button class="lb-tb-btn" title="Apply model + LoRA + all settings" onclick="lbApplyAll()">⚡</button>
@@ -1988,26 +2012,37 @@ async function loadSavedGallery() {
       mf.value = counts.has(current) ? current : '';
     }
     _fillGalleryFilterOptions([...first, ..._galleryBuffer]);
+    _recentFromGallery(first);
     const grid = document.getElementById('gallery-grid');
-    grid.innerHTML = '';
-    if (first.length) {
-      _setGalleryEmptyVisible(false);
-      grid.style.display = 'flex';
-      first.slice().reverse().forEach(img => _addToGalleryInternal(
-        img.thumbUrl, null,
-        img.title, { ...(img.meta || {}), ts: img.ts }, img.id, false
-      ));
-    } else {
-      grid.style.display = 'none';
-      _setGalleryEmptyVisible(true);
-    }
+    // A refresh (new image, shared-gallery poll) must not throw the viewer back to the top or undo the
+    // sort / filters they are looking at: redraw as many cards as were shown, re-apply sort and filters,
+    // then put the card that was at the top of the view back where it was.
+    const anchor = _galleryAnchor();
+    const shownBefore = grid.querySelectorAll('.gallery-card').length;
+    _galleryRebuilding = true;
+    try {
+      grid.innerHTML = '';
+      if (first.length) {
+        _setGalleryEmptyVisible(false);
+        grid.style.display = 'flex';
+        first.slice().reverse().forEach(img => _addToGalleryInternal(
+          img.thumbUrl, null,
+          img.title, { ...(img.meta || {}), ts: img.ts }, img.id, false
+        ));
+        if (shownBefore > first.length) _galleryBuffer.splice(0, shownBefore - first.length)
+          .forEach(item => _addToGalleryInternal(item.thumbUrl, null, item.title, item.meta, item.id, true));
+      } else {
+        grid.style.display = 'none';
+        _setGalleryEmptyVisible(true);
+      }
+    } finally { _galleryRebuilding = false; }
     setupGalleryObserver();
     initGalleryOpen();
-    document.querySelectorAll('#gallery-toolbar .tb-btn[data-sort]').forEach(btn => {
-      const on = btn.dataset.sort === 'time';
-      btn.style.color = on ? 'var(--text)' : '';
-      btn.style.borderColor = on ? 'var(--muted)' : '';
-    });
+    if (first.length) {
+      if (_gallerySortMode !== 'time') sortGallery(_gallerySortMode);
+      else filterGallery();
+    }
+    _restoreGalleryAnchor(anchor);
     requestAnimationFrame(fitGalleryView);
   } catch(e) { console.warn('Gallery restore failed', e); }
 }
@@ -2015,6 +2050,7 @@ async function saveAndAddToGallery(dataUrl, title, meta) {
   const ts = Date.now();
   const thumbUrl = await _makeThumbnail(dataUrl).catch(() => dataUrl);
   const dbId = await dbSave(dataUrl, thumbUrl, title, meta).catch(() => null);
+  _pushRecent(thumbUrl, dataUrl, title, {...meta, ts}, dbId);
   _addToGalleryInternal(thumbUrl, dataUrl, title, {...meta, ts}, dbId, false);
 }
 function addToGallery(dataUrl, title, meta={}, dbId=null) {
@@ -2602,7 +2638,8 @@ async function loadComfySamplers() {
     (req.sampler_name?.[0] || []).forEach(v => addSelectOption('sampler-select', v));
     (req.scheduler?.[0] || []).forEach(v => addSelectOption('scheduler-select', v));
     const saved = getSavedSettings();
-    if (saved?.sampler && [...document.getElementById('sampler-select').options].some(o => o.value === saved.sampler)) document.getElementById('sampler-select').value = saved.sampler;
+    // 其他引擎（Klein、Moody…）各自記自己的 sampler，這裡只還原 SD 的
+    if (!window.VoidEngines?.isActive?.() && saved?.sampler && [...document.getElementById('sampler-select').options].some(o => o.value === saved.sampler)) document.getElementById('sampler-select').value = saved.sampler;
   } catch {}
 }
 async function loadComfyLoras() {
@@ -2932,7 +2969,7 @@ function _load2txtFile(file) {
     up.innerHTML = `<img src="${e.target.result}"><span class="ul" style="color:var(--text)">✓ LOADED</span>`;
     up.style.borderColor = '';
     document.getElementById('tagger-output-wrap').style.display = 'none';
-    if (document.getElementById('recognition-engine').value === 'wd14') runInterrogate();
+    if (window.VoidRecognition?.isTagger()) runInterrogate();
     else setStatus('圖片已載入，按「辨識提示詞」開始','ok');
   };
   reader.readAsDataURL(file);
@@ -3163,11 +3200,17 @@ function _addToGalleryInternal(thumbUrl, fullDataUrl, title, meta={}, dbId=null,
   if (appendMode) {
     appendCardToGroup(card, grid, getGalleryGroupLabel(card, 'time'));
     requestAnimationFrame(fitGalleryView);
-  } else {
-    const _gv = document.getElementById('gallery-view');
-    const _savedScroll = _gv ? _gv.scrollTop : 0;
+  } else if (_galleryRebuilding) {
     prependCardToGroup(card, grid, getDateLabel(meta.ts || Date.now()));
-    if (_gv && _savedScroll > 0) requestAnimationFrame(() => { _gv.scrollTop = _savedScroll; });
+  } else if (_gallerySortMode !== 'time') {
+    // Oldest / model / rating order: park the card at the end, then re-sort once (batches arrive together).
+    appendCardToGroup(card, grid, getGalleryGroupLabel(card));
+    _scheduleGalleryResort();
+  } else {
+    const anchor = _galleryAnchor();
+    prependCardToGroup(card, grid, getDateLabel(meta.ts || Date.now()));
+    filterGallery();
+    _restoreGalleryAnchor(anchor);
     requestAnimationFrame(fitGalleryView);
   }
   // Update model filter dropdown
@@ -3246,6 +3289,104 @@ function switchCenterTab(tab, el) {
   requestAnimationFrame(() => requestAnimationFrame(fitGalleryView));
 }
 
+// ── GALLERY VIEW ANCHOR ───────────────────────────────────────────
+// The first visible card at the top of the gallery and its offset; restoring scrolls that same card
+// back to the same spot, so new images arriving above it do not move what the viewer is looking at.
+let _galleryRebuilding = false, _galleryResortTimer = 0;
+function _galleryAnchor() {
+  const view = document.getElementById('gallery-view');
+  if (!view || view.scrollTop <= 0) return null;
+  const top = view.getBoundingClientRect().top;
+  for (const card of view.querySelectorAll('.gallery-card')) {
+    if (card.style.display === 'none') continue;
+    const r = card.getBoundingClientRect();
+    if (r.height && r.bottom > top + 1) return { key: card.dataset.favKey, offset: r.top - top, scroll: view.scrollTop };
+  }
+  return { key: '', offset: 0, scroll: view.scrollTop };
+}
+function _restoreGalleryAnchor(a) {
+  const view = document.getElementById('gallery-view');
+  if (!a || !view) return;
+  let last = -1;
+  const apply = () => {
+    if (last >= 0 && Math.abs(view.scrollTop - last) > 2) return;  // the viewer scrolled meanwhile
+    const card = a.key && view.querySelector(`.gallery-card[data-fav-key="${CSS.escape(a.key)}"]`);
+    if (card && card.style.display !== 'none') view.scrollTop += card.getBoundingClientRect().top - view.getBoundingClientRect().top - a.offset;
+    else view.scrollTop = a.scroll;
+    last = view.scrollTop;
+  };
+  apply();
+  requestAnimationFrame(apply);
+  setTimeout(apply, 250);  // thumbnails that finish loading can still shift the layout
+}
+function _scheduleGalleryResort() {
+  clearTimeout(_galleryResortTimer);
+  _galleryResortTimer = setTimeout(() => {
+    const anchor = _galleryAnchor();
+    sortGallery(_gallerySortMode);
+    _restoreGalleryAnchor(anchor);
+  }, 300);
+}
+
+// ── RECENT RESULTS STRIP (right panel) ───────────────────────────
+const _RECENT_MAX = 12;
+let _recentItems = [], _recentActive = '';
+function _recentKey(meta = {}) {
+  if (meta.filename) return (meta.subfolder || '') + '/' + meta.filename;
+  return meta.sharedId ? 'shared_' + meta.sharedId : 'ts_' + (meta.ts || '');
+}
+function _setRecent(items) {
+  const seen = new Set();
+  _recentItems = items.filter(it => { const k = it.key; if (!it.thumb || seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (b.meta.ts || 0) - (a.meta.ts || 0)).slice(0, _RECENT_MAX);
+  _renderRecent();
+}
+function _pushRecent(thumb, full, title, meta, id) {
+  const key = _recentKey(meta);
+  _recentActive = key;
+  _setRecent([{ key, thumb, full, title, meta, id }, ..._recentItems]);
+}
+function _recentFromGallery(first) {
+  const byKey = new Map(_recentItems.map(it => [it.key, it]));
+  const fromGallery = first.slice(0, _RECENT_MAX).map(img => {
+    const meta = { ...(img.meta || {}), ts: img.ts }, key = _recentKey(meta), old = byKey.get(key);
+    return { key, thumb: img.thumbUrl || old?.thumb, full: old?.full || null, title: img.title, meta: { ...(old?.meta || {}), ...meta }, id: img.id };
+  });
+  _setRecent([...fromGallery, ..._recentItems]);
+}
+function _renderRecent() {
+  const strip = document.getElementById('recent-strip');
+  if (!strip) return;
+  strip.hidden = !_recentItems.length;
+  strip.querySelector('.recent-grid').replaceChildren(..._recentItems.map(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'recent-thumb' + (it.key === _recentActive ? ' on' : '');
+    b.title = (it.meta.prompt || it.title || '').slice(0, 200);
+    const img = document.createElement('img');
+    img.src = it.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    b.append(img);
+    b.onclick = () => _showRecent(it);
+    b.ondblclick = () => { const card = document.querySelector(`.gallery-card[data-fav-key="${CSS.escape(it.meta.sharedId ? 'shared_' + it.meta.sharedId : it.id ? 'db_' + it.id : '')}"]`); if (card) openGalleryCard(card); };
+    return b;
+  }));
+}
+async function _showRecent(it) {
+  _recentActive = it.key;
+  _renderRecent();
+  if (!it.full) {
+    const img = document.getElementById('preview-img');
+    img.src = it.thumb; img.style.display = 'block';
+    document.getElementById('preview-ph').style.display = 'none';
+    try {
+      if (it.meta.sharedId) it.full = await VoidSharedGallery.fullData(it.meta.sharedId);
+      else if (it.id) { const rec = await dbLoadById(it.id); it.full = rec?.dataUrl || null; }
+    } catch {}
+    if (_recentActive !== it.key) return;  // another thumbnail was clicked meanwhile
+  }
+  showPreviewFinal(it.full || it.thumb, it.meta);
+}
+
 // ── PREVIEW ───────────────────────────────────────────────────────
 function showPreviewFinal(dataUrl, meta={}) {
   document.body.classList.add('has-preview');
@@ -3262,7 +3403,7 @@ function showPreviewFinal(dataUrl, meta={}) {
   if (meta.cfg)   document.getElementById('m-cfg').textContent   = meta.cfg;
   if (meta.sampler) document.getElementById('m-sampler').textContent = meta.sampler;
   if (meta.time)  document.getElementById('m-time').textContent  = meta.time;
-  document.getElementById('m-size').textContent = `${currentW} × ${currentH}`;
+  document.getElementById('m-size').textContent = meta.width && meta.height ? `${meta.width} × ${meta.height}` : `${currentW} × ${currentH}`;
 }
 function showLivePreview(url) {
   document.body.classList.add('has-preview');
@@ -3368,6 +3509,45 @@ function toggleLbSidebar() {
   const btn = document.getElementById('lb-info-btn');
   sb.classList.toggle('open');
   btn.classList.toggle('active');
+}
+// 轉 3D：開 Pocket(8090) 的 3D 頁並帶這張共用圖庫的圖，在那裡按確認才排隊（AI-Vault/_system/void-3d）
+function lbModel3d() {
+  const card = _lbCards[_lbIdx];
+  const sharedId = card ? _metaFromCard(card).sharedId : '';
+  if (!sharedId) { _showLbToast('只有共用圖庫裡的圖能轉 3D'); return; }
+  window.open('http://127.0.0.1:8090/void-3d/?gallery=' + encodeURIComponent(sharedId), '_blank');
+}
+
+async function lbPixelConvert() {
+  const card = _lbCards[_lbIdx];
+  const image = document.getElementById('modal-img');
+  const visibleSource = image?.getAttribute('src');
+  if (!card && !visibleSource) return;
+  const name = (card?.dataset.title || document.getElementById('modal-title').textContent || 'void-gallery').slice(0, 120);
+  const tab = window.open('about:blank', '_blank');
+  if (!tab) {
+    _showLbToast('瀏覽器封鎖了像素轉換分頁');
+    return;
+  }
+  let blobUrl;
+  try {
+    const url = card ? await _cardFullDataUrl(card) : visibleSource;
+    if (!url) throw new Error();
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error();
+    const blob = await response.blob();
+    if (tab.closed) return;
+    blobUrl = URL.createObjectURL(blob);
+    const params = new URLSearchParams({ 'gallery-blob': blobUrl, name });
+    const destination = new URL('mobile/pixel-converter.html?v=4', location.href);
+    destination.hash = params.toString();
+    tab.location.replace(destination);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 90000);
+  } catch {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    tab.close();
+    _showLbToast('無法讀取圖庫原圖');
+  }
 }
 function lbDownload() {
   const url   = document.getElementById('modal-img').src;
@@ -5151,17 +5331,17 @@ window.toggleFav = toggleFav;
 window.setCardRating = setCardRating;
 window.deleteFromGallery = deleteFromGallery;
 </script>
-<script src="js/void-engines.js?v=21"></script>
+<script src="js/void-engines.js?v=31"></script>
 <script src="js/void-prompt-edit.js?v=1"></script>
-<script src="js/void-recognition.js?v=3"></script>
+<script src="js/void-recognition.js?v=6"></script>
 <script src="js/void-desktop.js?v=32.3-glass"></script>
 <script src="js/void-mobile-link.js?v=1"></script>
 
-<script src="js/void-rng-bridge.js?v=4"></script>
+<script src="void-rng/js/lexicon-store.js?v=2"></script><script src="void-rng/js/prompt-formatter.js?v=2"></script><script src="void-rng/js/p-format-core.js?v=41"></script><script src="js/void-rng-bridge.js?v=6"></script>
 
 
 <script src="js/void-motion-graph.js?v=3"></script>
-<script src="js/void-studio.js?v=14"></script>
+<script src="js/void-studio.js?v=16"></script>
 <script src="js/void-layout.js?v=2"></script>
 <script src="js/void-image-drop.js?v=3"></script>
 <script src="js/void-dressing-link.js?v=1"></script>

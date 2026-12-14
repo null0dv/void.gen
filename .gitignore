@@ -54,6 +54,9 @@
 !mobile/app.js
 !mobile/style.css
 !mobile/sw.js
+!mobile/pixel-converter.html
+!mobile/pixel-converter.js
+!mobile/quick-edit.js
 !mobile/manifest.webmanifest
 !mobile/icon.svg
 !mobile/icon-192.png

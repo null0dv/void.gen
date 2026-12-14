@@ -6,12 +6,13 @@
 <main>
 <section id="generate" class="page active" aria-labelledby="generate-title">
   <div class="section-title"><div><p class="eyebrow">CREATE ON YOUR PC</p><h1 id="generate-title">創作空間</h1></div><span class="local-tag">本機生成</span></div>
+  <p style="margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap"><a class="button" href="/pixel-converter.html?v=4">像素轉換</a><a class="button" href="/chibi/">像素小人</a></p>
   <form id="generate-form">
     <div class="two" role="group" aria-label="生成模式">
       <button id="mode-text" type="button" aria-pressed="true">文生圖</button>
       <button id="mode-image" type="button" aria-pressed="false">圖生圖</button>
     </div>
-    <div class="engine-pills" style="grid-template-columns:repeat(3,1fr);margin-top:12px" role="group" aria-label="生圖引擎"><button type="button" data-engine="qwen" class="selected">Qwen</button><button type="button" data-engine="sd">SD / SDXL</button><button type="button" data-engine="moody">Moody Moss</button><button type="button" data-engine="klein">Klein 9B</button><button type="button" data-engine="zimage">Z-Image-Turbo</button><button type="button" data-engine="anima">Anima</button><button type="button" data-engine="desirex">Krea 2</button></div>
+    <div class="engine-pills" style="grid-template-columns:repeat(3,1fr);margin-top:12px" role="group" aria-label="生圖引擎"><button type="button" data-engine="qwen" class="selected">Qwen</button><button type="button" data-engine="sd">SD / SDXL</button><button type="button" data-engine="moody">Moody Moss</button><button type="button" data-engine="klein">Klein 9B</button><button type="button" data-engine="zimage">Z-Image-Turbo</button><button type="button" data-engine="anima">Anima</button><button type="button" data-engine="desirex">Krea 2</button><button type="button" data-engine="chroma">Chroma</button></div>
     <div id="gen-source-settings" hidden>
       <label><input type="checkbox" id="gen-continuous"> 連續版本（保留歷史與分支）</label>
       <div id="gen-reference-settings" hidden>
@@ -34,7 +35,7 @@
     </div>
     <div id="edit-sdxl-strengths" hidden><div class="two"><div><label for="edit-character-strength">角色參考強度</label><input id="edit-character-strength" type="number" min="0" max="1.5" step="0.05" value="0.75"></div><div><label for="edit-pose-strength">動作強度</label><input id="edit-pose-strength" type="number" min="0" max="1.5" step="0.05" value="0.8"></div></div><p class="hint">大幅換動作通常需要提高改動幅度，也可能影響臉與衣服。先從 0.55 試起。</p></div>
     <div class="label-row"><label for="gen-model">模型</label><button type="button" id="gen-model-refresh" aria-label="重新讀取電腦上的模型清單">↻ 更新模型</button></div><select id="gen-model" required><option value="">正在讀取模型…</option></select><p id="gen-model-status" role="status"></p>
-    <label for="gen-prompt" id="gen-prompt-label">想生成什麼？</label><div class="prompt-tools"><button type="button" id="gen-dice" aria-label="用 RNG 辭庫隨機擲一組提示詞" title="隨機提示詞（RNG 辭庫，再按換一組）">🎲</button><button type="button" id="gen-paste" aria-label="貼上到提示詞">貼上</button><button type="button" id="gen-copy" aria-label="複製提示詞">複製</button><button type="button" id="gen-real" aria-label="改寫成寫實提示詞並切到寫實引擎">一鍵寫實</button><button type="button" id="gen-real-undo" hidden aria-label="還原寫實改寫前的提示詞">還原</button><button type="button" data-clear-prompt="gen-prompt" aria-label="清除生成提示詞">清除</button></div><label class="dice-format"><input type="checkbox" id="gen-dice-pformat"> 🎲 骰子出 Prompt 格式（分 8 欄）</label><textarea id="gen-prompt" rows="5" maxlength="20000" required placeholder="描述主體、場景、光線與你想要的風格…"></textarea><label id="gen-adapt-row" style="display:block;margin:6px 0;font-size:13px;opacity:.85"><input type="checkbox" id="gen-adapt" checked> 送出前把 tag 轉成自然語句（Qwen／Moody／Z-Image／Klein；用本機 Ollama，約多 10～20 秒，SDXL 不轉）</label>
+    <label for="gen-prompt" id="gen-prompt-label">想生成什麼？</label><div class="prompt-tools"><button type="button" id="gen-dice" aria-label="用 RNG 辭庫隨機擲一組提示詞" title="隨機提示詞（RNG 辭庫，再按換一組）">🎲</button><button type="button" id="gen-paste" aria-label="貼上到提示詞">貼上</button><button type="button" id="gen-copy" aria-label="複製提示詞">複製</button><button type="button" id="gen-real" aria-label="改寫成寫實提示詞並切到寫實引擎">一鍵寫實</button><button type="button" id="gen-real-undo" hidden aria-label="還原寫實改寫前的提示詞">還原</button><button type="button" data-clear-prompt="gen-prompt" aria-label="清除生成提示詞">清除</button></div><label class="dice-format"><input type="checkbox" id="gen-dice-pformat"> 🎲 骰子出 Prompt 格式（分 8 欄；Z-Image／Klein 一律出 D 格式自然語句）</label><textarea id="gen-prompt" rows="5" maxlength="20000" required placeholder="描述主體、場景、光線與你想要的風格…"></textarea><label id="gen-adapt-row" style="display:block;margin:6px 0;font-size:13px;opacity:.85"><input type="checkbox" id="gen-adapt" checked> 送出前把 tag 轉成自然語句（Qwen／Moody／Z-Image／Klein；用本機 Ollama，約多 10～20 秒，SDXL 不轉）</label>
     <div class="label-row"><label>畫面比例</label><span id="size-label">1024 × 1024</span></div>
     <div class="ratios"><button type="button" data-ratio="square" class="selected"><span class="ratio square"></span>方形</button><button type="button" data-ratio="portrait"><span class="ratio portrait"></span>直式</button><button type="button" data-ratio="landscape"><span class="ratio landscape"></span>橫式</button></div>
     <div class="inline"><label for="gen-count">生成張數</label><select id="gen-count"><option value="1">1 張</option><option value="2">2 張 · 依序執行</option><option value="4">4 張 · 依序執行</option></select></div>
@@ -53,25 +54,40 @@
 </section>
 <section id="recognize" class="page" aria-labelledby="recognize-title">
   <div class="section-title"><div><p class="eyebrow">SEE INTO THE IMAGE</p><h1 id="recognize-title">圖片辨識</h1></div></div>
-  <label for="rec-engine">辨識引擎</label><select id="rec-engine"><option value="qwen">Qwen-VL · 照片／詳細描述</option><option value="wd14">WD14 · 動漫標籤</option><option value="florence">Florence-2 · 輕量圖說</option></select>
+  <label for="rec-engine">辨識引擎</label><select id="rec-engine"><option value="qwen">Qwen-VL · 照片／詳細描述</option><option value="wd14">WD14 · 動漫標籤</option><option value="wdv3">WD Tagger v3（ViT）· 動漫標籤</option><option value="camie">Camie Tagger v2 · 動漫標籤</option><option value="florence">Florence-2 · 輕量圖說</option></select>
   <label class="upload-zone" for="rec-file"><img id="rec-preview" alt="待辨識的圖片" hidden><span id="upload-label"><b>＋</b>從相簿或相機選擇圖片<small>圖片只會送至你的電腦</small></span></label><input id="rec-file" type="file" accept="image/*" hidden>
   <button id="recognize-gallery" type="button">從圖庫選待辨識圖片</button>
   <div id="rec-qwen"><label for="rec-style">輸出方式</label><select id="rec-style"><option value="prompt">英文生圖 prompt</option><option value="zh">繁體中文描述</option><option value="brief">簡短英文描述</option><option value="sections">分欄描述 · 可送到 RNG</option></select><details class="advanced"><summary>自訂辨識指令</summary><div class="prompt-tools"><button type="button" data-clear-prompt="rec-instruction" aria-label="清除自訂辨識指令">清除</button></div><textarea id="rec-instruction" rows="3" maxlength="4000" placeholder="留空使用上述輸出方式"></textarea></details></div>
   <div id="rec-florence" hidden><label for="rec-detail">描述詳細度</label><select id="rec-detail"><option value="more_detailed_caption">詳細</option><option value="detailed_caption">標準</option><option value="caption">簡短</option></select></div>
   <div id="rec-wd14" hidden class="two"><div><label for="rec-threshold">一般標籤門檻</label><input id="rec-threshold" type="number" min="0.05" max="0.9" step="0.05" value="0.3"></div><div><label for="rec-character">角色標籤門檻</label><input id="rec-character" type="number" min="0.05" max="0.95" step="0.05" value="0.75"></div></div>
+  <div id="rec-camie" hidden><label for="rec-camie-threshold">標籤門檻</label><input id="rec-camie-threshold" type="number" min="0.05" max="0.95" step="0.05" value="0.50" required></div>
   <div id="rec-result" class="result" hidden><div class="label-row"><strong>辨識結果</strong><span id="rec-result-engine"></span></div><div class="prompt-tools"><button type="button" data-clear-prompt="rec-text" aria-label="清除辨識結果">清除</button></div><textarea id="rec-text" rows="9" aria-label="辨識結果，可編輯"></textarea><div class="two"><button id="caption-rng" type="button">送到 RNG</button><button id="copy-caption">複製文字</button><button id="use-caption">送去生成 ↗</button><button id="caption-p-format" type="button">一鍵 Prompt 格式</button></div><p id="caption-p-status" class="hint" role="status" aria-live="polite"></p><details id="caption-p-notes" hidden><summary>轉換備註與原文</summary><label for="caption-p-review">待確認內容／負向提示詞</label><textarea id="caption-p-review" rows="4" readonly></textarea><label for="caption-p-original">轉換前原文</label><textarea id="caption-p-original" rows="4" readonly></textarea></details></div>
   <div class="action-dock"><button id="recognize-submit" class="primary">辨識提示詞 <span>↗</span></button></div>
 </section>
+<section id="quickedit" class="page" aria-labelledby="qe-title">
+  <div class="section-title"><div><p class="eyebrow">EDIT WITH WORDS</p><h1 id="qe-title">改圖</h1></div><button id="qe-new" type="button" class="connection" hidden>換一張</button></div>
+  <label class="upload-zone qe-stage" for="qe-file"><img id="qe-image" alt="目前要改的圖" hidden><span id="qe-empty"><b>＋</b>上傳一張圖片<small>之後直接用中文說要怎麼改</small></span><span id="qe-busy" role="status" hidden><span id="qe-busy-text"></span></span></label><input id="qe-file" type="file" accept="image/*" hidden>
+  <div id="qe-strip" class="qe-strip" aria-label="修改紀錄，點一張從那張接著改" hidden></div>
+  <div class="two"><button id="qe-gallery" type="button">從圖庫選</button><a id="qe-download" class="button" download hidden>下載這張</a></div>
+  <div class="qe-refs-head"><span>參考圖 <small>衣服、場景、姿勢…最多 3 張，可不加</small></span></div><div id="qe-refs" class="qe-strip qe-refs" aria-label="參考圖，點一下移除"></div><input id="qe-ref-file" type="file" accept="image/*" hidden>
+  <div class="engine-pills qe-engines" role="group" aria-label="改圖模型"><button type="button" data-qe-engine="klein">Klein 9B<small>快 · 照指令</small></button><button type="button" data-qe-engine="qwen">Qwen<small>最像原圖</small></button></div>
+  <label class="qe-keep"><input id="qe-keep" type="checkbox" checked> 保持人物、臉、髮型、服裝不變（只改你說的）</label>
+  <label class="qe-keep"><input id="qe-precise" type="checkbox"> 精準模式：先看懂原圖，列出要保留的衣服配件（每張第一次多約 15 秒）</label>
+  <label for="qe-prompt">要怎麼改</label><textarea id="qe-prompt" rows="3" placeholder="用中文說要怎麼改，例如：站姿全身、換成夜晚的海邊。留空白＝把插畫轉成真人照片"></textarea>
+  <div class="action-dock"><button id="qe-submit" class="primary" type="button" disabled>改圖 <span>↗</span></button></div>
+</section>
 <section id="motion" class="page" aria-labelledby="motion-title">
-  <div class="section-title"><div><p class="eyebrow">WAN 2.2 / IMAGE TO VIDEO</p><h1 id="motion-title">照片轉影片</h1></div></div>
+  <div class="section-title"><div><p class="eyebrow">TELA · MINIMAX H3 ／ WAN 2.2 · IMAGE TO VIDEO</p><h1 id="motion-title">照片轉影片</h1></div><a id="anima-dance-link" class="connection" href="/anima-dance/">anima DANCE ↗</a></div>
   <form id="motion-form">
     <label class="upload-zone" for="motion-file"><img id="motion-preview" alt="影片起始圖片" hidden><span><b>＋</b>從手機相簿上傳圖片</span></label>
     <input id="motion-file" type="file" accept="image/*" hidden>
     <button id="motion-gallery" class="wide" type="button">從共用圖庫選擇</button>
+    <label for="motion-engine">影片引擎</label><select id="motion-engine"><option value="tela" selected>TELA · H3（有聲音）</option><option value="wan">Wan 2.2（無聲，本機 ComfyUI）</option></select><p id="motion-engine-note" class="hint" hidden>Wan 模型未就緒</p>
     <label for="motion-prompt">你想讓畫面怎麼動？</label>
+    <div class="motion-presets" aria-label="一鍵動作"><button type="button" data-motion-preset="The person looks at the camera, tilts her head cutely, blinks and gives a sweet shy smile, then a bright happy smile. Hair sways gently in the breeze. Steady camera, natural motion.">可愛</button><button type="button" data-motion-preset="The person smiles and waves one hand at the camera in a friendly way, then laughs softly. Hair moves naturally. Steady camera.">揮手</button><button type="button" data-motion-preset="The person slowly turns around in place with a happy smile, clothes and hair flowing naturally. Smooth steady camera.">轉圈</button><button type="button" data-motion-preset="Subtle living photo: the person breathes and blinks naturally, a soft breeze moves the hair and clothes, background gently moving. Static camera.">微風</button><button type="button" data-motion-preset="The person starts with a calm expression, then breaks into a warm laugh with eyes closing happily. Slight slow push-in camera.">笑開</button></div>
     <div class="prompt-tools"><button type="button" data-clear-prompt="motion-prompt" aria-label="清除影片提示詞">清除</button></div><textarea id="motion-prompt" rows="4" maxlength="4000" required placeholder="例如：頭髮隨微風飄動，鏡頭緩慢推近。"></textarea>
-    <div class="two"><div><label for="motion-size">畫面比例</label><select id="motion-size"><option value="portrait">直式</option><option value="landscape">橫式</option><option value="square">方形</option></select></div><div><label for="motion-seconds">影片長度</label><select id="motion-seconds"><option value="3">約 3 秒</option><option value="5" selected>約 5 秒</option><option value="10">約 10 秒（實驗）</option></select></div></div>
-    <label for="motion-edge">影片尺寸</label><select id="motion-edge"><option value="">原預設</option><option value="384">384 短邊</option><option value="480">480 短邊</option></select>
+    <div class="two"><div><label for="motion-size">畫面比例</label><select id="motion-size"><option value="portrait">直式</option><option value="landscape">橫式</option><option value="square">方形</option></select></div><div><label for="motion-seconds">影片長度</label><select id="motion-seconds"><option value="3">約 3 秒</option><option value="5" selected>約 5 秒</option><option value="10">約 10 秒</option></select></div></div>
+    <label for="motion-edge" id="motion-edge-label">畫質</label><select id="motion-edge"><option value="fast">快速（約 832×480 級）</option><option value="std">標準（約 1280×736 級，較慢）</option></select>
     <p class="hint">影片由電腦生成。完成後可在「任務」播放或下載 MP4。</p>
     <div class="action-dock"><button id="motion-submit" class="primary" type="submit" disabled>生成影片 ↗</button></div>
   </form>
@@ -118,14 +134,15 @@
   <div class="two" role="group" aria-label="RNG 編輯模式"><button id="rng-quick" type="button" aria-pressed="true">快速抽詞</button><button id="rng-advanced" type="button" aria-pressed="false">進階編輯</button></div>
   <label for="rng-mode">辭庫類型</label><select id="rng-mode"><option value="character">角色</option><option value="style">風格</option><option value="jewel">飾品</option><option value="space">空間</option></select>
   <p id="rng-state" class="hint" role="status"></p>
+  <div id="rng-mix" class="rng-mix" hidden></div>
   <div id="rng-fields"></div>
   <div id="rng-caption-fields"></div><label for="rng-preview">提示詞預覽</label><div class="prompt-tools"><button type="button" data-clear-prompt="rng-preview" aria-label="清除RNG 提示詞">清除</button></div><textarea id="rng-preview" rows="4"></textarea><div class="two"><button id="rng-save-recipe" type="button">儲存配方</button><button id="rng-load-recipe" type="button">載入最近配方</button></div>
   <div class="two"><button id="rng-realistic" type="button">一鍵寫實</button><button id="rng-undo-realistic" type="button" disabled>復原寫實</button></div>
   <details class="advanced" id="rng-p-format">
-    <summary>P 格式轉換</summary>
-    <p class="hint">將上方提示詞轉成固定 8 區塊。支援英文與常見中文詞彙，在本機處理。</p>
-    <div class="two"><button id="rng-p-convert" type="button">轉成 P 格式</button><button id="rng-p-undo" type="button" disabled>復原轉換</button></div>
-    <button id="rng-p-copy" type="button">複製提示詞</button>
+    <summary>P／D 格式轉換</summary>
+    <p class="hint">P：轉成固定 8 區塊標籤。D：轉成英文自然語句（照片類型 → 人物 → 臉髮 → 服裝 → 動作 → 鏡頭 → 場景 → 光線），給 Z-Image 與 Klein 9B 用。都在本機處理。</p>
+    <div class="two"><button id="rng-p-convert" type="button">轉成 P 格式</button><button id="rng-d-convert" type="button">轉成 D 格式</button></div>
+    <div class="two"><button id="rng-p-undo" type="button" disabled>復原轉換</button><button id="rng-p-copy" type="button">複製提示詞</button></div>
     <p id="rng-p-status" class="hint" role="status" aria-live="polite"></p>
     <div id="rng-p-review-wrap" hidden><label for="rng-p-review">待確認內容（原文保留）</label><textarea id="rng-p-review" rows="4" readonly></textarea></div>
     <div id="rng-p-negative-wrap" hidden><label for="rng-p-negative">負向提示詞（獨立保留）</label><textarea id="rng-p-negative" rows="3" readonly></textarea><button id="rng-p-copy-negative" type="button">複製負向提示詞</button></div>
@@ -135,7 +152,9 @@
   </div>
 </section>
 <section class="page" id="settings-dialog"><div class="dialog-head"><h2>連線與設定</h2><button data-close="settings-dialog" aria-label="關閉設定">✕</button></div><p id="device-name"></p><p id="remote-info" class="hint"></p><label for="resource-profile">電腦資源模式</label><select id="resource-profile"><option value="economy">省資源 · 閒置30秒釋放</option><option value="balanced" selected>均衡 · 閒置5分鐘釋放</option><option value="creative">連續創作 · 閒置30分鐘釋放</option></select><label class="switch-row"><span>服務啟動時保持電腦可連線<small>允許關閉螢幕；不自動休眠</small></span><input id="keep-awake" type="checkbox" checked></label><p class="hint">手機與電腦需登入同一個 Tailscale 帳號。圖片和模型都留在電腦。</p><button id="copy-url" class="wide">複製手機連線網址</button></section>
-<section class="page" id="image-dialog"><div class="dialog-head"><strong id="image-title">圖片</strong><button data-close="image-dialog" aria-label="關閉圖片">✕</button></div><div class="image-stage"><img id="image-full" alt="圖庫原圖"><div id="image-stars" class="star-rating" role="group" aria-label="星等，點了就存；再點同一顆清除"><button type="button" data-star="1" aria-label="1 星">★</button><button type="button" data-star="2" aria-label="2 星">★</button><button type="button" data-star="3" aria-label="3 星">★</button><button type="button" data-star="4" aria-label="4 星">★</button><button type="button" data-star="5" aria-label="5 星">★</button><span id="image-stars-state" class="hint" aria-live="polite"></span></div></div><p id="image-prompt"></p><p id="image-meta" class="hint"></p><div class="image-actions"><button id="image-favorite">♡ 收藏</button><a id="image-download" class="button" download>下載</a><button id="image-share">分享</button><button id="image-reuse">套用參數</button><button id="image-copy-prompt">複製 Prompt</button></div><details class="advanced"><summary>分類（標籤／相簿）</summary>
+<section class="page" id="image-dialog"><div class="dialog-head"><strong id="image-title">圖片</strong><button data-close="image-dialog" aria-label="關閉圖片">✕</button></div><button id="image-preview" type="button" aria-label="全螢幕檢視圖片"><img id="image-full" alt="圖庫原圖"></button>
+<div class="image-toolbar"><div id="image-stars" class="star-rating" role="group" aria-label="星等，點了就存；再點同一顆清除"><button type="button" data-star="1" aria-label="1 星">★</button><button type="button" data-star="2" aria-label="2 星">★</button><button type="button" data-star="3" aria-label="3 星">★</button><button type="button" data-star="4" aria-label="4 星">★</button><button type="button" data-star="5" aria-label="5 星">★</button><span id="image-stars-state" class="hint" aria-live="polite"></span></div><button id="image-expand" type="button">全螢幕</button></div>
+<p id="image-prompt"></p><p id="image-meta" class="hint"></p><div class="image-actions"><button id="image-favorite">♡ 收藏</button><a id="image-download" class="button" download>下載</a><button id="image-pixel" type="button">轉成像素圖</button><button id="image-3d" type="button">轉 3D</button><button id="image-share">分享</button><button id="image-reuse">套用參數</button><button id="image-copy-prompt">複製 Prompt</button></div><details class="advanced"><summary>分類（標籤／相簿）</summary>
 <label for="image-tags">標籤（用逗號分隔）</label><input id="image-tags">
 <label for="image-albums">相簿（用逗號分隔）</label><input id="image-albums">
 <button class="wide" id="image-save-meta">儲存分類</button>
@@ -156,9 +175,18 @@
   </form>
 </section>
 </main>
-<nav aria-label="主導覽"><button data-tab="generate" class="active"><span>✦</span>生成</button><button data-tab="motion"><span>▷</span>轉影片</button><button data-tab="recognize"><span>⌁</span>辨識</button><button data-tab="gallery"><span>▧</span>圖庫</button><button data-tab="rng"><span>⚄</span>RNG</button><button data-tab="roleplay"><span>◈</span>劇情</button><button data-tab="jobs"><span>☷</span>任務<i id="job-badge" hidden></i></button></nav>
+<nav aria-label="主導覽"><button data-tab="generate" class="active"><span>✦</span>生成</button><button data-tab="quickedit"><span>✎</span>改圖</button><button data-tab="recognize"><span>⌁</span>辨識</button><button data-tab="gallery"><span>▧</span>圖庫</button><button data-tab="rng"><span>⚄</span>RNG</button><button data-tab="motion"><span>▷</span>轉影片</button><button data-tab="jobs"><span>☷</span>任務<i id="job-badge" hidden></i></button></nav>
 
 
 
-<div id="toast" role="status" hidden></div><script src="/lexicon-store.js?v=33" defer></script><script src="/prompt-formatter.js?v=33" defer></script><script src="/p-format-core.js?v=33" defer></script><script src="/dressing/edit-studio.js?v=3" defer></script><script src="/app.js?v=49" defer></script>
+<dialog id="image-viewer" aria-label="全螢幕圖片檢視">
+  <div id="image-viewer-scroll" role="region" aria-label="圖片，放大後可捲動查看細節" tabindex="0">
+    <img id="image-viewer-original" alt="圖庫原圖" draggable="false">
+  </div>
+  <div class="image-viewer-controls">
+    <button id="image-viewer-zoom" type="button">放大 2 倍</button>
+    <button id="image-viewer-close" type="button" autofocus>關閉全螢幕</button>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div><script src="/lexicon-store.js?v=33" defer></script><script src="/prompt-formatter.js?v=33" defer></script><script src="/p-format-core.js?v=41" defer></script><script src="/rng-mix-data.js?v=1" defer></script><script src="/dressing/edit-studio.js?v=3" defer></script><script src="/app.js?v=68" defer></script><script src="/quick-edit.js?v=5" defer></script>
 </body></html>

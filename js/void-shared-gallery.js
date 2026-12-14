@@ -295,7 +295,7 @@ window.VoidSharedGallery = (() => {
   async function poll(){
     if(refreshing||document.hidden||window.voidGalleryClearing||typeof gallerySelectMode==='undefined'||gallerySelectMode||document.getElementById('modal-bg')?.classList.contains('open'))return;
     refreshing=true;
-    try{const {revision:signature}=await request('/api/gallery?revisionOnly=1');if(signature!==lastSignature){const view=document.getElementById('gallery-view'),scroll=view?.scrollTop||0;await loadSavedGallery();if(view)view.scrollTop=scroll;}}catch{}finally{refreshing=false;}
+    try{const {revision:signature}=await request('/api/gallery?revisionOnly=1');if(signature!==lastSignature)await loadSavedGallery();}catch{}finally{refreshing=false;}
   }
   async function renderJobs(){
     const target=document.getElementById('shared-jobs-results');

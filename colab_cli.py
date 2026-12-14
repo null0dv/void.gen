@@ -42,7 +42,7 @@ LOCAL_OUTPUT = ROOT.parent / 'ComfyUI_windows_portable' / 'ComfyUI' / 'output'
 BATCH_BYTES = 60 * 2**20   # colab upload/download gets reset above ~90 MB per file
 # PRO 根目錄的 VOID 後台正本與它讀的檔案（void.gen 裡的同名檔只是轉接檔）
 GATEWAY_FILES = ('void_mobile.py', 'mobile_workflows.py', 'prompt_adapt.py', 'engine-profiles.json',
-                 'mobile_motion_graph.json', 'z-image-turbo-api.json')
+                 'mobile_motion_graph.json', 'z-image-turbo-api.json', 'rng_lexicon.py', 'prompt_edit.py')
 
 
 def colab_bin():

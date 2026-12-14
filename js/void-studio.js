@@ -297,22 +297,23 @@ window.VoidStudio = (() => {
     let found = [], hint;
     try {
       const video = mode === 'video';
-      const probe = video ? buildMotionGraph({image:'',prompt:'',width:672,height:384,seed:0,fps:16,frames:49})
-        : VoidEngines.buildWorkflow({prompt:'檢查'}, '', 0, 'source.png', {width:512,height:512,clip,vae,reference:'reference.png'}).wf;
-      const types = [...new Set(Object.values(probe).map(node => node.class_type))];
-      const info = Object.fromEntries(await Promise.all(types.map(async type =>
-        [type, (await (await api('/object_info/' + type)).json())[type]])));
-      const missing = types.filter(type => !info[type]);
-      if (missing.length) throw new Error('缺少節點：' + missing.join('、'));
-      const choices = (type, name) => info[type]?.input?.required?.[name]?.[0] || [];
       if (video) {
-        const required = Object.values(probe).flatMap(node =>
-          Object.entries(node.inputs).filter(([name]) => /^(unet|clip|vae|lora)_name$/.test(name))
-            .filter(([name, value]) => !choices(node.class_type, name).includes(value)).map(([,value]) => value));
-        if (required.length) throw new Error('缺少影片模型：' + required.join('、'));
-        found = [{id:'wan22',label:'Wan 2.2 I2V · GGUF'}];
-        hint = '使用主圖作為影片起始畫面';
+        // 影片交給 VOID Pocket：預設 VOID TELA（tela／MiniMax H3，有聲音），第二個是 Wan 2.2（本機 ComfyUI，無聲）
+        const response = await fetch(VoidSharedGallery.base + '/api/catalog', {signal:AbortSignal.timeout(15000)});
+        if (!response.ok) throw new Error('VOID Pocket 沒有回應');
+        const catalog = await response.json();
+        if (catalog.motion) found.push({id:'tela-h3',label:'Tela · MiniMax H3（有聲音）'});
+        if (catalog.motionWan) found.push({id:'wan22',label:'Wan 2.2（無聲，本機 ComfyUI）'});
+        if (!found.length) throw new Error('VOID TELA 沒有開啟（桌面捷徑「VOID TELA」），Wan 模型也未就緒');
+        hint = '使用主圖作為影片起始畫面' + (catalog.motion ? ' · TELA 含聲音' : ' · VOID TELA 沒開') + (catalog.motionWan ? '' : ' · Wan 模型未就緒');
       } else {
+        const probe = VoidEngines.buildWorkflow({prompt:'檢查'}, '', 0, 'source.png', {width:512,height:512,clip,vae,reference:'reference.png'}).wf;
+        const types = [...new Set(Object.values(probe).map(node => node.class_type))];
+        const info = Object.fromEntries(await Promise.all(types.map(async type =>
+          [type, (await (await api('/object_info/' + type)).json())[type]])));
+        const missing = types.filter(type => !info[type]);
+        if (missing.length) throw new Error('缺少節點：' + missing.join('、'));
+        const choices = (type, name) => info[type]?.input?.required?.[name]?.[0] || [];
         if (!choices('CLIPLoader','clip_name').includes(clip) || !choices('VAELoader','vae_name').includes(vae)) {
           throw new Error('缺少 Klein 所需的 Qwen 文字編碼器或 FLUX.2 VAE。');
         }
@@ -359,8 +360,9 @@ window.VoidStudio = (() => {
         {upload:await VoidSharedGallery.uploadAsset(await (await fetch('data:image/png;base64,'+source.base64)).blob())};
       let request;
       if(video){
-        request={kind:'motion',prompt,...origin,size:source.ratio>=1?'landscape':'portrait',
-          shortEdge:Number($('studio-size').value),seconds:Number($('studio-seconds').value)};
+        const engine=model==='wan22'?'wan':'tela';
+        request={kind:'motion',prompt,...origin,engine,size:source.ratio>=1?'landscape':'portrait',
+          ...(engine==='tela'?{quality:$('studio-size').value==='std'?'std':'fast'}:{}),seconds:Number($('studio-seconds').value)};
       }else{
         const ratio=Math.min(2,Math.max(.5,source.ratio));
         const width=Math.round(512*Math.sqrt(ratio)/16)*16,height=Math.round(512/Math.sqrt(ratio)/16)*16;

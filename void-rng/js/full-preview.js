@@ -18,8 +18,9 @@
       let prompt = '';
       try {
         if (error) throw error;
-        (rolls[currentPage] || generateAll)();
-        prompt = current();
+        // The FULL dice only draws character prompts, whatever page the RNG panel shows.
+        generateChar();
+        prompt = buildCharTagsOnly()?.trim() || '';
       } catch (e) {
         error = e;
       }

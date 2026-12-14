@@ -84,6 +84,9 @@ def install_nodes(profiles):
         if (target / 'requirements.txt').exists():
             pip_install(target / 'requirements.txt')
         added.append(key)
+    if added:
+        # GGUF 的文字編碼器用新版 protobuf 產生的程式碼；Colab 內建 6.x 會讓 CLIPLoaderGGUF 報 Gencode/Runtime 不相容
+        run(sys.executable, '-m', 'pip', 'install', '-q', '-U', 'protobuf>=7.36')
     return added
 
 
