@@ -206,7 +206,7 @@ ComfyUI 內建節點。`diffusion_models/` 裡檔名含 anima 的主模型都會
 
 ## 沒有公開來源
 
-下面這些本機檔案用雜湊和檔名在 Civitai、HuggingFace 都查不到公開下載處。要保留就自己備份，別刪。
+下面這些本機檔案沒有公開下載處：有的是自己做的，有的用雜湊和檔名在 Civitai、HuggingFace 都查不到。要保留就自己備份，別刪。
 
 | 本機檔案 | 放入 | 查到的線索 |
 | --- | --- | --- |
@@ -214,10 +214,10 @@ ComfyUI 內建節點。`diffusion_models/` 裡檔名含 anima 的主模型都會
 | `Kodo's Test models-OH-A3a.fp16.safetensors` | `checkpoints/` | 命名跟 Civitai 作者 Kodokuna 的 [Aüngir](https://civitai.com/models/1052681) 系列一樣，但這個版本沒有公開發布 |
 | `hyper-sdxl-12.1-045-055-.safetensors` | `loras/` | 檔名像自己調過強度的 Hyper-SDXL 合成，查不到原檔 |
 | `flat++.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
-| `nai alpha mix .safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
-| `Nai origen.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
-| `Nai_emul style.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
-| `Nai_Ferm style.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
+| `nai alpha mix .safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
+| `Nai origen.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
+| `Nai_emul style.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
+| `Nai_Ferm style.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
 | `Shiguretau.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
 | `Stocking Meow_Nai V0.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
 | `[ao3 style  Illustrious-XL].safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
