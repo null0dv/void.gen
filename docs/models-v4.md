@@ -51,14 +51,14 @@ SDXL／Illustrious 用的 LoRA，在 SDXL 模式的 LoRA 選單使用。
 
 ### SDXL 選用：自己訓練的 Nai 系列 LoRA
 
-存放在主人的 HuggingFace **私人**倉庫 [nullllllllllll/void-nai-loras](https://huggingface.co/nullllllllllll/void-nai-loras)，要先用自己的帳號登入（或在網址請求帶 token）才下載得到。2026-12-16 上傳後讀回的 SHA-256 與本機相同。
+存放在主人的 HuggingFace 公開倉庫 [nullllllllllll/void-nai-loras](https://huggingface.co/nullllllllllll/void-nai-loras)，不用登入就能下載。2026-12-16 上傳後讀回的 SHA-256 與本機相同。
 
 | 存成 | 放入 models 下的資料夾 | 來源 |
 | --- | --- | --- |
-| [nai alpha mix .safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/nai%20alpha%20mix%20.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
-| [Nai origen.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai%20origen.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
-| [Nai_emul style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_emul%20style.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
-| [Nai_Ferm style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_Ferm%20style.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
+| [nai alpha mix .safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/nai%20alpha%20mix%20.safetensors) | `loras/` | 自己訓練，雲端備份（公開） |
+| [Nai origen.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai%20origen.safetensors) | `loras/` | 自己訓練，雲端備份（公開） |
+| [Nai_emul style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_emul%20style.safetensors) | `loras/` | 自己訓練，雲端備份（公開） |
+| [Nai_Ferm style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_Ferm%20style.safetensors) | `loras/` | 自己訓練，雲端備份（公開） |
 
 ## FLUX.2 Klein 9B · 連續改圖
 
@@ -217,7 +217,7 @@ ComfyUI 內建節點。`diffusion_models/` 裡檔名含 anima 的主模型都會
 
 ## 沒有公開來源
 
-下面這些本機檔案沒有公開下載處：有的是自己做的，有的用雜湊和檔名在 Civitai、HuggingFace 都查不到。自己訓練的 Nai 系列已備份到私人雲端，見上方 SDXL 選用。要保留就自己備份，別刪。
+下面這些本機檔案沒有公開下載處：有的是自己做的，有的用雜湊和檔名在 Civitai、HuggingFace 都查不到。自己訓練的 Nai 系列已放上 HuggingFace 公開倉庫，見上方 SDXL 選用。要保留就自己備份，別刪。
 
 | 本機檔案 | 放入 | 查到的線索 |
 | --- | --- | --- |

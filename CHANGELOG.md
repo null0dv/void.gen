@@ -15,8 +15,8 @@
 
 ### 自己訓練的 Nai 系列 LoRA 上雲端
 
-- `nai alpha mix`、`Nai origen`、`Nai_emul style`、`Nai_Ferm style` 是自己訓練的，上傳到 HuggingFace 私人倉庫 `nullllllllllll/void-nai-loras`。上傳後讀回的 SHA-256 跟本機一樣。
-- 私人倉庫要登入（或帶 token）才下載得到。
+- `nai alpha mix`、`Nai origen`、`Nai_emul style`、`Nai_Ferm style` 是自己訓練的，上傳到 HuggingFace 公開倉庫 `nullllllllllll/void-nai-loras`。上傳後讀回的 SHA-256 跟本機一樣。
+- 倉庫公開，不用登入就能下載。
 
 ### 安裝與驗證
 
