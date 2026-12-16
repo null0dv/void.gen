@@ -4,6 +4,7 @@
 !.gitignore
 !VERSION
 !README.md
+!CHANGELOG.md
 !manifest.json
 !sw.js
 !icon-192.png

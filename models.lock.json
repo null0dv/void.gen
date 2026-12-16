@@ -169,6 +169,22 @@
   "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors": {
    "size": 253806246,
    "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f"
+  },
+  "https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/nai%20alpha%20mix%20.safetensors": {
+   "size": 256056360,
+   "sha256": "1235802f5f07c5f4603af5a21c4eb006f3f46efce35c202584597b1e17e4d950"
+  },
+  "https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai%20origen.safetensors": {
+   "size": 256056360,
+   "sha256": "f44e1da79f8f3e16dece614b15a1261167ad402d5726898dbe4535a8888e9283"
+  },
+  "https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_emul%20style.safetensors": {
+   "size": 256056360,
+   "sha256": "adcc58eeeb2ecd51256aea2fb1740346e56204ade619dbb01a06226ff14ec920"
+  },
+  "https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_Ferm%20style.safetensors": {
+   "size": 256056360,
+   "sha256": "dd5f5a2cd79e3d5fdd4640a88cc33ee18a8cc007704d5b3d6f5e89ab928a0dab"
   }
  }
 }

@@ -49,6 +49,17 @@ SDXL／Illustrious 用的 LoRA，在 SDXL 模式的 LoRA 選單使用。
 | [NSFWFilter_illusXL_Incrs_v1.safetensors](https://civitai.com/api/download/models/1017934?fileId=923512) | `loras/` | Civitai [N/SFW Filter / Slider / Tool / Concept LoRA IllustriousXL · v1.0](https://civitai.com/models/909623?modelVersionId=1017934) |
 | [pixel_art_v5.safetensors](https://civitai.com/api/download/models/537211?fileId=453823) | `loras/` | Civitai [Pixel Art Collection 像素艺术系列 XL · v5](https://civitai.com/models/482940?modelVersionId=537211) |
 
+### SDXL 選用：自己訓練的 Nai 系列 LoRA
+
+存放在主人的 HuggingFace **私人**倉庫 [nullllllllllll/void-nai-loras](https://huggingface.co/nullllllllllll/void-nai-loras)，要先用自己的帳號登入（或在網址請求帶 token）才下載得到。2026-12-16 上傳後讀回的 SHA-256 與本機相同。
+
+| 存成 | 放入 models 下的資料夾 | 來源 |
+| --- | --- | --- |
+| [nai alpha mix .safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/nai%20alpha%20mix%20.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
+| [Nai origen.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai%20origen.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
+| [Nai_emul style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_emul%20style.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
+| [Nai_Ferm style.safetensors](https://huggingface.co/nullllllllllll/void-nai-loras/resolve/main/Nai_Ferm%20style.safetensors) | `loras/` | 自己訓練，私人雲端備份 |
+
 ## FLUX.2 Klein 9B · 連續改圖
 
 需要 [ComfyUI-GGUF](https://github.com/leejet/ComfyUI-GGUF)。
@@ -206,7 +217,7 @@ ComfyUI 內建節點。`diffusion_models/` 裡檔名含 anima 的主模型都會
 
 ## 沒有公開來源
 
-下面這些本機檔案沒有公開下載處：有的是自己做的，有的用雜湊和檔名在 Civitai、HuggingFace 都查不到。要保留就自己備份，別刪。
+下面這些本機檔案沒有公開下載處：有的是自己做的，有的用雜湊和檔名在 Civitai、HuggingFace 都查不到。自己訓練的 Nai 系列已備份到私人雲端，見上方 SDXL 選用。要保留就自己備份，別刪。
 
 | 本機檔案 | 放入 | 查到的線索 |
 | --- | --- | --- |
@@ -214,10 +225,6 @@ ComfyUI 內建節點。`diffusion_models/` 裡檔名含 anima 的主模型都會
 | `Kodo's Test models-OH-A3a.fp16.safetensors` | `checkpoints/` | 命名跟 Civitai 作者 Kodokuna 的 [Aüngir](https://civitai.com/models/1052681) 系列一樣，但這個版本沒有公開發布 |
 | `hyper-sdxl-12.1-045-055-.safetensors` | `loras/` | 檔名像自己調過強度的 Hyper-SDXL 合成，查不到原檔 |
 | `flat++.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
-| `nai alpha mix .safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
-| `Nai origen.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
-| `Nai_emul style.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
-| `Nai_Ferm style.safetensors` | `loras/` | 自己訓練的 Nai 系列 SDXL LoRA，沒有下載來源 |
 | `Shiguretau.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
 | `Stocking Meow_Nai V0.safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
 | `[ao3 style  Illustrious-XL].safetensors` | `loras/` | SDXL LoRA，大小都是 256,056,360 bytes，同一套訓練設定；Civitai 雜湊查不到 |
