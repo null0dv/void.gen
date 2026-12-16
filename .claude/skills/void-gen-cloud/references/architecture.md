@@ -36,7 +36,7 @@ VOID 後台（`void_mobile.py` 的 `Gateway`）**直接掃描 `output` 資料夾
 | 項目 | 狀態 |
 |---|---|
 | 依序換機器、每台限時、清掉半開 session（`colab_cli.py start --gpu L4,A100,T4 --wait 120`） | ✅ 2026-11-22 實測（L4 第一台就開到；換機器的分支未觸發） |
-| 模型清單單一來源 `models-v4.md` ＋ `models.lock.json`（大小、SHA-256） | ✅ 27 個檔案，2026-11-22 產生 |
+| 模型清單單一來源 `models-v4.md` ＋ `models.lock.json`（大小、SHA-256） | ✅ 42 個檔案，2026-12-16 補上全部生圖引擎與 LoRA 來源 |
 | 下載與套件安裝平行、下載後驗證（`colab_vm.py`） | ✅ 2026-11-22 實測，SHA-256 全部通過 |
 | 加裝引擎不重開機（`colab_cli.py add`；GGUF 節點開機就裝） | ✅ 2026-11-22 實測：Klein 84 秒、不重啟 |
 | 關機前自動拉圖、分包 ≤60MB、只拉新檔（`fetch`、`stop`） | ✅ 2026-11-22 實測（5 張、1 包、5 秒；重複 fetch 回報沒有新圖） |
